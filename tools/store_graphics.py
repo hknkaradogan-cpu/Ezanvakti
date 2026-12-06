@@ -58,7 +58,7 @@ def feature(icon, out):
     d.text((490, 120), 'Namaz Vakti', font=B(66), fill=GOLDL)
     d.text((492, 205), 'Ezan ve Kıble', font=B(50), fill=(255, 255, 255))
     d.text((494, 290), 'Ezan · Kıble · Kur\'an · Yasin', font=N(30), fill=(235, 240, 245))
-    d.text((494, 335), 'Reklamsız · İnternetsiz çalışır', font=N(30), fill=(235, 240, 245))
+    d.text((494, 335), 'Ücretsiz · İnternetsiz çalışır', font=N(30), fill=(235, 240, 245))
     d.text((494, 410), 'By-Hkn', font=B(28), fill=GOLD)
     im.convert('RGB').save(out, quality=95)
 
