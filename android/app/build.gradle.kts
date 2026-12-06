@@ -11,6 +11,14 @@ plugins {
 val versionCodeEnv = (System.getenv("VERSION_CODE") ?: "1").toInt()
 val versionNameEnv = System.getenv("VERSION_NAME") ?: "1.0.0"
 
+// AdMob kimlikleri: önce ortam değişkeni (GitHub Secrets), sonra android/admob.properties. Yoksa Google'ın resmî test kimlikleri.
+// Test (debug) derlemesi her zaman test reklamı gösterir; gerçek reklam yalnızca release APK'da.
+val admobProps = Properties().apply { rootProject.file("admob.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
+fun admob(key: String, test: String) = System.getenv(key)?.takeIf { it.isNotBlank() } ?: admobProps.getProperty(key)?.trim()?.takeIf { it.isNotBlank() } ?: test
+val testApp = "ca-app-pub-3940256099942544~3347511713"
+val testBanner = "ca-app-pub-3940256099942544/9214589741"
+val testInter = "ca-app-pub-3940256099942544/1033173712"
+
 android {
     namespace = "com.nurvakti.global"
     compileSdk = 36
@@ -43,12 +51,20 @@ android {
     }
     buildTypes {
         release {
+            manifestPlaceholders["admobAppId"] = admob("ADMOB_APP_ID", testApp)
+            buildConfigField("String", "ADMOB_BANNER", "\"${admob("ADMOB_BANNER_ID", testBanner)}\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL", "\"${admob("ADMOB_INTERSTITIAL_ID", testInter)}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
-        debug { versionNameSuffix = "-test" }
+        debug {
+            versionNameSuffix = "-test"
+            manifestPlaceholders["admobAppId"] = testApp
+            buildConfigField("String", "ADMOB_BANNER", "\"$testBanner\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL", "\"$testInter\"")
+        }
     }
     // Ortak içerik (Kur'an, dualar, konumlar, ses katalogları) web/data klasöründen gelir: tek kaynak, iki platform.
     sourceSets["main"].assets.srcDirs("src/main/assets", "../../web/data", "../../web/vendor", layout.buildDirectory.dir("generated/ezanAssets"))
@@ -86,6 +102,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.7.1")
     implementation("androidx.media3:media3-session:1.7.1")
     implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("com.google.android.gms:play-services-ads:25.4.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")

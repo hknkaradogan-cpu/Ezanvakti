@@ -15,6 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.navigationBarsPadding
+import com.nurvakti.global.ads.findActivity
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -37,6 +39,8 @@ import com.nurvakti.global.ui.screens.*
 private data class Tab(val route: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 private val TABS = listOf(Tab("home", "Ana sayfa", Icons.Filled.Home), Tab("times", "Vakitler", Icons.Filled.AccessTime),
     Tab("quran", "Kur'an", Icons.AutoMirrored.Filled.MenuBook), Tab("qibla", "Kıble", Icons.Filled.Explore), Tab("menu", "Menü", Icons.Filled.GridView))
+
+private val CONTENT_ROUTES = listOf("reader", "yasin", "dualar", "zikir", "esma", "rehber", "takvim", "ramazan", "zekat", "camiler", "bookmarks", "tracker", "reciters")
 
 @Composable fun NurRoot(vm: AppVm, openTarget: String?) {
     val s by vm.settings.collectAsState()
@@ -61,14 +65,25 @@ private val TABS = listOf(Tab("home", "Ana sayfa", Icons.Filled.Home), Tab("time
     }
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
+    val act = androidx.compose.ui.platform.LocalContext.current.findActivity()
+    LaunchedEffect(Unit) { act?.let { com.nurvakti.global.ads.Ads.start(it) } }
+    // Geçiş reklamı yalnızca bir içerik ekranından (okuma, dua, zikir...) çıkarken, sıklık sınırıyla.
+    val prevRoute = remember { arrayOf<String?>(null) }
+    LaunchedEffect(route) {
+        val p = prevRoute[0]; prevRoute[0] = route
+        if (p != null && route != p && CONTENT_ROUTES.any { p.startsWith(it) }) act?.let { com.nurvakti.global.ads.Ads.onContentExit(it) }
+    }
     Scaffold(
         snackbarHost = { SnackbarHost(snack) },
         bottomBar = {
-            if (TABS.any { it.route == route }) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                TABS.forEach { tab ->
-                    NavigationBarItem(selected = route == tab.route, onClick = { nav.navigate(tab.route) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } },
-                        icon = { Icon(tab.icon, null) }, label = { Text(t(tab.label)) })
-                }
+            androidx.compose.foundation.layout.Column {
+                com.nurvakti.global.ads.AdBanner()
+                if (TABS.any { it.route == route }) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    TABS.forEach { tab ->
+                        NavigationBarItem(selected = route == tab.route, onClick = { nav.navigate(tab.route) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } },
+                            icon = { Icon(tab.icon, null) }, label = { Text(t(tab.label)) })
+                    }
+                } else androidx.compose.foundation.layout.Spacer(Modifier.navigationBarsPadding())
             }
         },
     ) { pad ->

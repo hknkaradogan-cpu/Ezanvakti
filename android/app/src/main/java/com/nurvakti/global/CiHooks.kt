@@ -15,6 +15,9 @@ object CiHooks {
     fun run(ctx: Context, vm: AppVm, cmd: String) {
         if (!BuildConfig.DEBUG) return
         when {
+            cmd == "noads" -> ctx.getSharedPreferences("ci", 0).edit().putBoolean("noads", true).commit()
+            cmd == "ads" -> ctx.getSharedPreferences("ci", 0).edit().putBoolean("noads", false).commit()
+            cmd == "adshow" -> (ctx as? android.app.Activity)?.let { a -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ com.nurvakti.global.ads.Ads.maybeShow(a, force = true) }, 8000) }
             cmd == "onboard" -> vm.update { it.copy(onboarded = true) }
             cmd.startsWith("lang:") -> vm.update { it.copy(lang = cmd.removePrefix("lang:")) }
             cmd.startsWith("theme:") -> vm.update { it.copy(theme = cmd.removePrefix("theme:")) }

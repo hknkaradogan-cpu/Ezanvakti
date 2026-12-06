@@ -8,16 +8,16 @@
 | Paket adı | `com.nurvakti.global` |
 | Kategori | Yaşam tarzı (Lifestyle) |
 | İçerik derecelendirmesi | Herkes (anket: şiddet/kumar/kullanıcı etkileşimi yok) |
-| Reklam | Yok |
+| Reklam | Var (Google AdMob: banner + geçiş) |
 | Fiyat | Ücretsiz |
 | Hedef API | 36 (Android 16) · min API 26 (Android 8.0) |
 
 ## Kısa açıklama (en fazla 80 karakter)
-**TR:** Namaz vakitleri, ezan, kıble pusulası, Kur'an ve Yasin dinle — reklamsız.
+**TR:** Namaz vakitleri, ezan, kıble pusulası, Kur'an ve Yasin dinle — ücretsiz.
 **EN:** Prayer times, adhan, Qibla compass, Quran & Yasin audio — ad-free.
 
 ## Uzun açıklama (TR)
-Namaz Vakti: Ezan ve Kıble, Türkiye'de ve dünyanın her yerinde namaz vakitlerini doğru hesaplayan, vakit girdiğinde gerçek ezan okuyan, reklamsız ve hesap gerektirmeyen bir namaz uygulamasıdır.
+Namaz Vakti: Ezan ve Kıble, Türkiye'de ve dünyanın her yerinde namaz vakitlerini doğru hesaplayan, vakit girdiğinde gerçek ezan okuyan, ücretsiz ve hesap gerektirmeyen bir namaz uygulamasıdır.
 
 **Namaz vakitleri ve ezan vakti**
 • İmsak, sabah, güneş, öğle, ikindi, akşam ve yatsı vakitleri; sonraki vakte canlı geri sayım
@@ -43,7 +43,7 @@ Namaz Vakti: Ezan ve Kıble, Türkiye'de ve dünyanın her yerinde namaz vakitle
 • Namaz takibi ve kaza sayacı, zekât hesaplama, yakındaki camiler (OpenStreetMap), namaz rehberi
 • Türkçe, İngilizce ve Arapça (sağdan sola) arayüz; açık, koyu ve otomatik tema
 
-**Gizlilik:** Reklam, hesap ve analiz aracı yok. Konumunuz ve kişisel kayıtlarınız telefonunuzda kalır; dilediğiniz an dışa aktarabilir veya silebilirsiniz.
+**Gizlilik:** Hesap ve analiz aracı yok; uygulama Google AdMob reklamlarıyla ücretsiz sunulur. Konumunuz ve kişisel kayıtlarınız telefonunuzda kalır; dilediğiniz an dışa aktarabilir veya silebilirsiniz.
 
 ## Long description (EN) — özet
 Accurate prayer times worldwide (Diyanet, MWL, ISNA, Umm al-Qura, Egypt, Karachi, Tehran, JAKIM, Singapore…), real adhan per prayer with offline sounds, Qibla compass with map fallback, full Quran with Turkish/English translation and multiple reciters, Surah Yasin, offline downloads, duas with sources, 99 Names, tasbih counter, Ramadan timetable, Hijri calendar, prayer tracker, zakat calculator, nearby mosques. No ads, no account, data stays on your phone.

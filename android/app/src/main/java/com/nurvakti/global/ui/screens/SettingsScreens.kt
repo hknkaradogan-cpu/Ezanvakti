@@ -1,5 +1,6 @@
 package com.nurvakti.global.ui.screens
 
+import com.nurvakti.global.ads.findActivity
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -145,7 +146,9 @@ import kotlinx.serialization.json.JsonElement
                 Slider(s.quranFont.toFloat(), { v -> vm.update { it.copy(quranFont = v.toInt()) } }, valueRange = 16f..48f)
             }
             SectionCard(t("Gizlilik ve verilerim")) {
-                Text(t("Namaz takibi, zikir, yer imleri ve ayarlar yalnızca bu telefonda saklanır. Uygulamada reklam, hesap veya analiz aracı yoktur."))
+                Text(t("Namaz takibi, zikir, yer imleri ve ayarlar yalnızca bu telefonda saklanır. Hesap veya analiz aracı yoktur. Uygulama ücretsizdir ve Google AdMob reklamlarıyla desteklenir."))
+                val privReq = com.nurvakti.global.ads.Ads.privacyRequired.collectAsState().value
+                if (privReq) OutlinedButton({ ctx.findActivity()?.let { com.nurvakti.global.ads.Ads.showPrivacyOptions(it) } }, Modifier.fillMaxWidth()) { Text(t("Reklam gizlilik tercihleri")) }
                 OutlinedButton({ exportLauncher.launch("nurvakti-verilerim.json") }, Modifier.fillMaxWidth()) { Icon(Icons.Filled.Upload, null); Text(t("Verilerimi dışa aktar (JSON)")) }
                 OutlinedButton({ confirmDelete = true }, Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
                     Icon(Icons.Filled.DeleteForever, null); Text(t("Tüm verilerimi sil")) }

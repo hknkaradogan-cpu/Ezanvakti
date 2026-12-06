@@ -28,6 +28,8 @@ class AdhanService : Service() {
 
     companion object {
         const val STOP = "com.nurvakti.global.STOP_ADHAN"
+        /** Ezan çalarken reklam gösterilmez. */
+        @Volatile var active = false
         fun start(ctx: Context, prayer: String, short: Boolean, sound: String, custom: String?) {
             val i = Intent(ctx, AdhanService::class.java).putExtra("prayer", prayer).putExtra("short", short)
                 .putExtra("sound", sound).putExtra("custom", custom)
@@ -58,6 +60,7 @@ class AdhanService : Service() {
         val n = buildNotification(if (prayer == "preview") "Ezan önizleme" else "$name ezanı", "Durdurmak için dokunun")
         val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
         ServiceCompat.startForeground(this, 77, n, type)
+        active = true
 
         val uri = resolve(this, intent?.getStringExtra("sound") ?: "klasik", intent?.getStringExtra("custom"), intent?.getBooleanExtra("short", false) == true)
         android.util.Log.i("NurAdhan", "playing $uri")
@@ -86,5 +89,5 @@ class AdhanService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build()
     }
 
-    override fun onDestroy() { player?.release(); player = null; super.onDestroy() }
+    override fun onDestroy() { active = false; player?.release(); player = null; super.onDestroy() }
 }

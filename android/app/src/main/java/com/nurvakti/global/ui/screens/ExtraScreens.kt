@@ -471,7 +471,7 @@ private fun fetchMetal(cur: String): Triple<Double, Double, String> {
                 Text("Namaz Vakti: Ezan ve Kıble · ${com.nurvakti.global.BuildConfig.VERSION_NAME}"); Text(t("Her vakitte, her yerde, huzurla."))
                 Text("© 2026 By-Hkn — Tüm hakları saklıdır.", fontWeight = FontWeight.Bold, color = Brand.Gold)
                 Button({ vm.checkUpdate(manual = true) }, Modifier.fillMaxWidth()) { Icon(Icons.Filled.SystemUpdate, null); Spacer(Modifier.width(8.dp)); Text(t("Güncellemeleri denetle")) }
-                Text(t("Reklamsız, hesap gerektirmeyen, verileri yalnızca telefonda saklayan namaz vakti uygulaması."), style = MaterialTheme.typography.bodySmall)
+                Text(t("Ücretsiz, hesap gerektirmeyen, verileri yalnızca telefonda saklayan namaz vakti uygulaması."), style = MaterialTheme.typography.bodySmall)
             }
             SectionCard(t("Veri kaynakları")) {
                 Text("• " + t("Namaz vakitleri: cihaz üzerinde astronomik hesaplama (16 yöntem); isteğe bağlı AlAdhan API (api.aladhan.com)."))
