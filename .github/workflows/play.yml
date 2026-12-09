@@ -24,14 +24,23 @@ jobs:
       VERSION_NAME: 1.1.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
-      - name: Gizli anahtarlar var mı?
+      - name: Gerekli gizli anahtarları doğrula
+        if: ${{ !inputs.only_listing }}
         env:
           J: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           K: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           [ -n "$J" ] || { echo "PLAY_SERVICE_ACCOUNT_JSON eksik — docs/PLAY_KURULUM.md 4. adım"; exit 1; }
-          [ -n "$K" ] || { echo "İmza anahtarı (SIGNING_*) eksik — docs/IMZALAMA.md"; exit 1; }
-          echo "$K" | base64 -d > $RUNNER_TEMP/release.jks; echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> $GITHUB_ENV
+          [ -n "$K" ] || { echo "SIGNING_KEYSTORE_BASE64 eksik — docs/IMZALAMA.md"; exit 1; }
+          [ -n "$STORE_PASS" ] || { echo "SIGNING_STORE_PASSWORD eksik"; exit 1; }
+          [ -n "$KEY_ALIAS" ] || { echo "SIGNING_KEY_ALIAS eksik"; exit 1; }
+          [ -n "$KEY_PASS" ] || { echo "SIGNING_KEY_PASSWORD eksik"; exit 1; }
+          echo "$K" | base64 -d > "$RUNNER_TEMP/release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$STORE_PASS" -alias "$KEY_ALIAS" >/dev/null
+          echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Mağaza görsellerini al (emülatör testinin ürettiği)
         run: |
           git fetch --depth 1 origin ci-results && git worktree add /tmp/ci origin/ci-results
@@ -61,7 +70,7 @@ jobs:
           JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           gem install fastlane --no-document -q
-          echo "$JSON" > $RUNNER_TEMP/play.json
+          echo "$JSON" > "$RUNNER_TEMP/play.json"
           ARGS="--package_name com.nurvakti.global --json_key $RUNNER_TEMP/play.json --metadata_path fastlane/metadata/android --skip_upload_apk true"
           if [ "${{ inputs.only_listing }}" = "true" ]; then fastlane supply $ARGS --skip_upload_aab true --skip_upload_changelogs true
-          else fastlane supply $ARGS --aab android/app/build/outputs/bundle/release/app-release.aab --track ${{ inputs.track }} --release_status completed; fi
+          else fastlane supply $ARGS --aab android/app/build/outputs/bundle/playRelease/app-play-release.aab --track ${{ inputs.track }} --release_status completed; fi
