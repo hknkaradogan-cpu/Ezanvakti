@@ -62,22 +62,22 @@ jobs:
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
         working-directory: android
-        run: gradle --no-daemon testDebugUnitTest assembleRelease assembleDebug bundleRelease
+        run: gradle --no-daemon testGithubDebugUnitTest assembleGithubRelease assembleGithubDebug bundlePlayRelease
 
       - name: Test raporlarını topla
         if: always()
         run: |
           mkdir -p test-results
           cp -r android/app/build/reports/tests test-results/unit 2>/dev/null || true
-          cp android/app/build/test-results/testDebugUnitTest/*.xml test-results/ 2>/dev/null || true
+          cp android/app/build/test-results/testGithubDebugUnitTest/*.xml test-results/ 2>/dev/null || true
 
       - name: APK'ları hazırla
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk out/NamazVakti-${VERSION_NAME}.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/NamazVakti-${VERSION_NAME}-test.apk
+          cp android/app/build/outputs/apk/github/release/app-github-release.apk out/NamazVakti-${VERSION_NAME}.apk
+          cp android/app/build/outputs/apk/github/debug/app-github-debug.apk out/NamazVakti-${VERSION_NAME}-test.apk
           cp out/NamazVakti-${VERSION_NAME}.apk out/NamazVakti.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab out/NamazVakti-${VERSION_NAME}-playstore.aab
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab out/NamazVakti-${VERSION_NAME}-playstore.aab
           ls -la out
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs out/NamazVakti-${VERSION_NAME}.apk | head -3
 
@@ -89,7 +89,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: apk-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/github/debug/app-github-debug.apk
           retention-days: 3
 
       - uses: actions/upload-artifact@v4
