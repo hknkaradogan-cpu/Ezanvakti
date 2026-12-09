@@ -1,5 +1,6 @@
 package com.nurvakti.global.download
 
+import com.nurvakti.global.BuildConfig
 import android.app.Notification
 import android.content.Context
 import android.content.pm.ServiceInfo
@@ -74,7 +75,7 @@ class DownloadWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p
         val id = inputData.getString("id") ?: return@withContext Result.failure()
         val dao = AppDb.get(applicationContext).dao()
         val row = dao.download(id) ?: return@withContext Result.failure()
-        runCatching { setForeground(info(row.title, 0)) }
+        if (BuildConfig.FLAVOR != "play") runCatching { setForeground(info(row.title, 0)) }
         val target = File(row.path); val part = File(row.path + ".part"); target.parentFile?.mkdirs()
         var done = if (part.exists()) part.length() else 0L
         try {
@@ -95,7 +96,7 @@ class DownloadWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p
                         val r = ins.read(buf); if (r < 0) break
                         raf.write(buf, 0, r); done += r
                         if (done - last > 256 * 1024) { last = done; dao.progress(id, done, total, Downloads.RUNNING, null)
-                            if (total > 0) runCatching { setForeground(info(row.title, (done * 100 / total).toInt())) } }
+                            if (total > 0 && BuildConfig.FLAVOR != "play") runCatching { setForeground(info(row.title, (done * 100 / total).toInt())) } }
                     }
                 }
             }

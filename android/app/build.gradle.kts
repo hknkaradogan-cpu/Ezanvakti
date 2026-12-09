@@ -25,8 +25,9 @@ android {
 
     flavorDimensions += "distribution"
     productFlavors {
-        create("github") { dimension = "distribution" }
-        create("play") { dimension = "distribution" }
+        create("github") { dimension = "distribution"; buildConfigField("boolean", "ADS_ENABLED", "true") }
+        // Play sürümü: gerçek AdMob kimlikleri verilmediyse reklam hiç gösterilmez (mağazada "Test Ad" çıkmasın).
+        create("play") { dimension = "distribution"; buildConfigField("boolean", "ADS_ENABLED", (admob("ADMOB_APP_ID", testApp) != testApp).toString()) }
     }
 
     defaultConfig {

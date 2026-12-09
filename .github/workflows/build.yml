@@ -62,7 +62,7 @@ jobs:
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
         working-directory: android
-        run: gradle --no-daemon testGithubDebugUnitTest assembleGithubRelease assembleGithubDebug bundlePlayRelease
+        run: gradle --no-daemon testGithubDebugUnitTest assembleGithubRelease assembleGithubDebug assemblePlayDebug bundlePlayRelease
 
       - name: Test raporlarını topla
         if: always()
@@ -89,7 +89,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: apk-debug
-          path: android/app/build/outputs/apk/github/debug/app-github-debug.apk
+          path: |
+            android/app/build/outputs/apk/github/debug/app-github-debug.apk
+            android/app/build/outputs/apk/play/debug/app-play-debug.apk
           retention-days: 3
 
       - uses: actions/upload-artifact@v4

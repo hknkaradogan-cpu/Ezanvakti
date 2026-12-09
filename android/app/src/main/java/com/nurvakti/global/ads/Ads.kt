@@ -62,7 +62,7 @@ object Ads {
     fun disabled(ctx: Context) = BuildConfig.DEBUG && ctx.getSharedPreferences("ci", 0).getBoolean("noads", false)
 
     fun start(act: Activity) {
-        if (disabled(act) || !started.compareAndSet(false, true)) return
+        if (!BuildConfig.ADS_ENABLED || disabled(act) || !started.compareAndSet(false, true)) return
         val ci = UserMessagingPlatform.getConsentInformation(act)
         ci.requestConsentInfoUpdate(act, ConsentRequestParameters.Builder().build(), {
             UserMessagingPlatform.loadAndShowConsentFormIfRequired(act) { err ->

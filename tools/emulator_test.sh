@@ -8,7 +8,8 @@ shot() { sleep "${2:-4}"; adb exec-out screencap -p > "$OUT/shots/$1.png"; }
 start() { adb shell am start -W -n $ACT -f 0x10008000 "$@" > /dev/null 2>&1; }
 pass=0; fail=0; ok() { log "- ✅ $1"; pass=$((pass+1)); }; ko() { log "- ❌ $1"; fail=$((fail+1)); }
 log "# Emülatör testi ($(adb shell getprop ro.build.version.release | tr -d '\r') / API $(adb shell getprop ro.build.version.sdk | tr -d '\r'))"; log ""
-adb install -r out/app-debug.apk && ok "APK kuruldu" || ko "APK kurulamadı"
+APK=$(find out -name "app-github-debug.apk" -o -name "app-debug.apk" | head -1); PLAYAPK=$(find out -name "app-play-debug.apk" | head -1)
+adb install -r "$APK" && ok "APK kuruldu ($APK)" || ko "APK kurulamadı"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS; adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow
 adb shell settings put system screen_off_timeout 1800000
 adb logcat -c
@@ -96,6 +97,28 @@ start --es ci adshow; sleep 20; shot ads_interstitial 1
 adl=$(adb logcat -d -s NurAds | tr -d '\r')
 echo "$adl" | grep -q "interstitial shown" && ok "Geçiş reklamı tam ekran gösterildi (ads_interstitial.png)" || { echo "$adl" | grep -q "interstitial failed code=3" && log "- ⚠️ Geçiş reklamı: Google reklam doldurmadı (no fill)" || ko "Geçiş reklamı gösterilemedi"; }
 adb shell input keyevent 4; sleep 2
+log ""; log "## Google Play sürümü (play flavor)"
+if [ -n "$PLAYAPK" ]; then
+  adb uninstall $PKG >/dev/null 2>&1; adb install "$PLAYAPK" && ok "Play sürümü kuruldu" || ko "Play sürümü kurulamadı"
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS; adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow
+  perms=$(adb shell dumpsys package $PKG | tr -d '\r' | sed -n '/requested permissions:/,/install permissions:/p')
+  bad=$(echo "$perms" | grep -cE "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS|FOREGROUND_SERVICE_DATA_SYNC")
+  [ "$bad" = 0 ] && ok "Play sürümünde kısıtlı izin yok (paket yükleme, pil muafiyeti, dataSync)" || ko "Play sürümünde kısıtlı izin kaldı ($bad)"
+  echo "$perms" | grep -o "android.permission.[A-Z_]*\|com.google[a-z.]*permission.[A-Z_]*" | sort -u | sed 's/^/    /' >> $R
+  start --es ci onboard; sleep 6; start; sleep 6; shot play_home 1
+  start --es ci dl:alafasy:112; sleep 30
+  fq=$(adb shell run-as $PKG ls files/media/quran/alafasy/ 2>/dev/null | tr -d '\r' | grep -c "112.mp3")
+  [ "$fq" -gt 0 ] && ok "Play sürümünde indirme (ön plan hizmeti olmadan) tamamlandı" || ko "Play sürümünde indirme başarısız"
+  na=$(adb shell dumpsys alarm | tr -d '\r' | grep -c "$PKG")
+  [ "$na" -gt 0 ] && ok "Play sürümünde ezan alarmları kurulu ($na kayıt)" || ko "Play sürümünde alarm yok"
+  adb logcat -d | grep -q "FATAL EXCEPTION" && ko "Play sürümü çöktü" || ok "Play sürümünde çökme yok"
+  # Play Console 'ön plan hizmeti' beyanı için video: Kur'an arka planda çalarken bildirimdeki oynatıcı
+  start --es ci play:1; sleep 12
+  adb shell screenrecord --time-limit 28 /sdcard/fgs.mp4 & RP=$!
+  sleep 3; adb shell input keyevent 3; sleep 5; adb shell cmd statusbar expand-notifications; sleep 10; adb shell cmd statusbar collapse; sleep 6
+  wait $RP; adb pull /sdcard/fgs.mp4 $OUT/play-fgs-mediaPlayback.mp4 >/dev/null 2>&1 && log "  Ön plan hizmeti tanıtım videosu: play-fgs-mediaPlayback.mp4"
+  adb shell input keyevent 127
+fi
 log ""; log "## Çökme kontrolü"
 adb logcat -d > $OUT/logcat.txt
 if grep -q "FATAL EXCEPTION" $OUT/logcat.txt && grep -A3 "FATAL EXCEPTION" $OUT/logcat.txt | grep -q "$PKG"; then ko "Uygulama çöktü (logcat'te FATAL EXCEPTION)"; grep -A25 "FATAL EXCEPTION" $OUT/logcat.txt | head -60 | sed 's/^/    /' >> $R

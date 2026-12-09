@@ -1,5 +1,6 @@
 package com.nurvakti.global.ui.screens
 
+import com.nurvakti.global.BuildConfig
 import com.nurvakti.global.ads.findActivity
 import android.Manifest
 import android.annotation.SuppressLint
@@ -146,7 +147,7 @@ import kotlinx.serialization.json.JsonElement
                 Slider(s.quranFont.toFloat(), { v -> vm.update { it.copy(quranFont = v.toInt()) } }, valueRange = 16f..48f)
             }
             SectionCard(t("Gizlilik ve verilerim")) {
-                Text(t("Namaz takibi, zikir, yer imleri ve ayarlar yalnızca bu telefonda saklanır. Hesap veya analiz aracı yoktur. Uygulama ücretsizdir ve Google AdMob reklamlarıyla desteklenir."))
+                Text(t(if (BuildConfig.ADS_ENABLED) "Namaz takibi, zikir, yer imleri ve ayarlar yalnızca bu telefonda saklanır. Hesap veya analiz aracı yoktur. Uygulama ücretsizdir ve Google AdMob reklamlarıyla desteklenir." else "Namaz takibi, zikir, yer imleri ve ayarlar yalnızca bu telefonda saklanır. Hesap veya analiz aracı yoktur."))
                 val privReq = com.nurvakti.global.ads.Ads.privacyRequired.collectAsState().value
                 if (privReq) OutlinedButton({ ctx.findActivity()?.let { com.nurvakti.global.ads.Ads.showPrivacyOptions(it) } }, Modifier.fillMaxWidth()) { Text(t("Reklam gizlilik tercihleri")) }
                 OutlinedButton({ exportLauncher.launch("nurvakti-verilerim.json") }, Modifier.fillMaxWidth()) { Icon(Icons.Filled.Upload, null); Text(t("Verilerimi dışa aktar (JSON)")) }
@@ -317,7 +318,7 @@ import kotlinx.serialization.json.JsonElement
             SectionCard(t("Pil optimizasyonu")) {
                 KeyValue(t("Pil kısıtlaması kapalı mı?"), if (ignoring) "✓" else "✗", true)
                 Text(t("Ezanın her zaman çalması için uygulamayı pil optimizasyonundan çıkarmanız önerilir. Uygulama arka planda sürekli çalışmaz; yalnızca vakit girdiğinde sistem alarmıyla uyanır."))
-                if (!ignoring) Button({ runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))) } }) { Text(t("Kısıtlamayı kaldır")) }
+                if (!ignoring) Button({ runCatching { ctx.startActivity(if (BuildConfig.FLAVOR == "play") Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) else Intent(AndroidSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))) } }) { Text(t("Kısıtlamayı kaldır")) }
                 OutlinedButton({ ctx.startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))) }) { Text(t("Uygulama ayarlarını aç")) }
             }
             SectionCard(t("Üretici kısıtlamaları")) {

@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play sürümü: Play politikalarında kısıtlı/ek beyan isteyen izinler çıkarılır.
+     - Paket yükleme: Play sürümü kendini güncellemez, güncellemeler Play'den gelir.
+     - Pil optimizasyonu muafiyet isteği: yerine sistemin pil ayarları ekranı açılır.
+     - dataSync ön plan hizmeti: indirmeler normal WorkManager işi olarak çalışır. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission
-        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
-        tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove" />
+    <application>
+        <service android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:remove="android:foregroundServiceType" />
+    </application>
 </manifest>
