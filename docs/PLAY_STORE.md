@@ -14,7 +14,7 @@
 
 ## Kısa açıklama (en fazla 80 karakter)
 **TR:** Namaz vakitleri, ezan, kıble pusulası, Kur'an ve Yasin dinle — ücretsiz.
-**EN:** Prayer times, adhan, Qibla compass, Quran & Yasin audio — ad-free.
+**EN:** Prayer times, adhan, Qibla compass, Quran and Yasin audio.
 
 ## Uzun açıklama (TR)
 Namaz Vakti: Ezan ve Kıble, Türkiye'de ve dünyanın her yerinde namaz vakitlerini doğru hesaplayan, vakit girdiğinde gerçek ezan okuyan, ücretsiz ve hesap gerektirmeyen bir namaz uygulamasıdır.
@@ -46,7 +46,7 @@ Namaz Vakti: Ezan ve Kıble, Türkiye'de ve dünyanın her yerinde namaz vakitle
 **Gizlilik:** Hesap ve analiz aracı yok; uygulama Google AdMob reklamlarıyla ücretsiz sunulur. Konumunuz ve kişisel kayıtlarınız telefonunuzda kalır; dilediğiniz an dışa aktarabilir veya silebilirsiniz.
 
 ## Long description (EN) — özet
-Accurate prayer times worldwide (Diyanet, MWL, ISNA, Umm al-Qura, Egypt, Karachi, Tehran, JAKIM, Singapore…), real adhan per prayer with offline sounds, Qibla compass with map fallback, full Quran with Turkish/English translation and multiple reciters, Surah Yasin, offline downloads, duas with sources, 99 Names, tasbih counter, Ramadan timetable, Hijri calendar, prayer tracker, zakat calculator, nearby mosques. No ads, no account, data stays on your phone.
+Accurate prayer times worldwide (Diyanet, MWL, ISNA, Umm al-Qura, Egypt, Karachi, Tehran, JAKIM, Singapore…), real adhan per prayer with offline sounds, Qibla compass with map fallback, full Quran with Turkish/English translation and multiple reciters, Surah Yasin, offline downloads, duas with sources, 99 Names, tasbih counter, Ramadan timetable, Hijri calendar, prayer tracker, zakat calculator, nearby mosques. Includes Google AdMob ads. No account or analytics; prayer records and settings stay on your phone.
 
 ## Anahtar kelime çalışması (ASO)
 Başlık ve açıklamada **doğal biçimde** geçen terimler (anahtar kelime doldurma yapılmadı):
@@ -61,7 +61,7 @@ Not: Play Console'da her dil için ayrı listeleme açın (tr-TR varsayılan, en
 - Ekran görüntüleri (en az 2, telefon): CI emülatör testi her derlemede `ci-results` dalına 30+ ekran görüntüsü yazar; bunlardan seçilebilir.
 
 ## Play Console beyanları
-- **Veri güvenliği formu:** Toplanan veri yok. Konum: cihazda işlenir, paylaşılmaz (yalnızca kullanıcı çevrimiçi özellik kullanırsa üçüncü taraf hizmete koordinat gider — "isteğe bağlı" ve "geçici" olarak beyan edin). Şifreleme: HTTPS.
+- **Veri güvenliği formu:** AdMob/UMP nedeniyle reklam kimliği, IP'den yaklaşık konum, cihaz/uygulama bilgileri, reklam etkileşimleri ve tanılama/performance verileri Google tarafından işlenebilir. Uygulama kayıtları cihazda kalır; isteğe bağlı çevrimiçi özelliklerde koordinat/arama metni ilgili hizmete gönderilebilir. Beyanları SDK veri güvenliği bilgileri ve güncel gizlilik politikasıyla eşleştirin. Şifreleme: HTTPS.
 - **Kesin alarm (SCHEDULE_EXACT_ALARM):** Gerekçe: "Ezan, kullanıcının seçtiği namaz vaktinde tam dakikasında çalmalıdır." (USE_EXACT_ALARM kullanılmadı; izin kullanıcıdan istenir.)
 - **Ön plan hizmeti türleri:** `mediaPlayback` (ezan ve Kur'an sesi), `dataSync` (indirmeler). Play Console'daki ön plan hizmeti beyanında kısa video/açıklama istenebilir.
 - **Konum:** Yalnızca uygulama açıkken / ön planda (arka plan konumu istenmez).
