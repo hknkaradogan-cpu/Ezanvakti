@@ -60,14 +60,14 @@ Play Console → **Uygulama oluştur**
 | İçerik derecelendirmesi | Kategori: "Referans, Haber veya Eğitim" → şiddet / cinsellik / küfür / uyuşturucu / kumar: **Hayır**; kullanıcılar etkileşim kuramaz, içerik paylaşamaz: **Hayır**; konum paylaşımı başkalarıyla: **Hayır** → Sonuç: PEGI 3 / Herkes |
 | Hedef kitle | 13 yaş ve üzeri (13-15, 16-17, 18+) · Çocuklara yönelik değil |
 | Haber uygulaması | Hayır |
-| Veri güvenliği | Google AdMob SDK nedeniyle **toplanan ve paylaşılan** veriler: *Cihaz veya diğer kimlikler* (reklam kimliği), *Uygulama etkinliği → Uygulama etkileşimleri*, *Uygulama bilgileri ve performansı → Kilitlenme günlükleri, Tanılama*, *Konum → Yaklaşık konum* (IP üzerinden). Amaç: **Reklam veya pazarlama**, Analiz, Sahtekârlık önleme. İşleme zorunlu değil mi? → Reklam kimliği için "Kullanıcılar bu veri toplamayı seçebilir/değiştirebilir" (onay formu). Uygulamanın kendi kayıtları (namaz takibi, zikir, konum) toplanmaz. Veriler aktarımda şifrelenir: Evet. Kullanıcı veri silme isteyebilir: Evet (uygulama içinden). |
+| Veri güvenliği | Google AdMob/UMP SDK nedeniyle Google tarafından **işlenebilen/toplanabilen ve paylaşılabilen** veriler: *Cihaz veya diğer kimlikler* (reklam kimliği), *Uygulama etkinliği → Uygulama etkileşimleri*, *Uygulama bilgileri ve performansı → Kilitlenme günlükleri, Tanılama*, *Konum → Yaklaşık konum* (IP üzerinden). Amaç: **Reklam veya pazarlama**, Analiz, Sahtekârlık önleme. İşleme zorunlu değil mi? → Reklam kimliği için "Kullanıcılar bu veri toplamayı seçebilir/değiştirebilir" (onay formu). Uygulamanın kendi kayıtları (namaz takibi, zikir, kayıtlı konumlar) cihazda saklanır ve geliştirici sunucusuna gönderilmez. İsteğe bağlı çevrimiçi özelliklerde koordinat/arama metni ilgili hizmete gider. Veriler aktarımda şifrelenir: Evet. Kullanıcı veri silme isteyebilir: Evet (uygulama içinden). |
 | Devlet uygulaması / Finansal / Sağlık | Hayır |
 | Kesin alarm (Alarmlar ve hatırlatıcılar) | Uygulamanın temel işlevi: kullanıcının seçtiği namaz vaktinde ezan alarmı çalmak |
 | Ön plan hizmeti | `mediaPlayback`: ezanın ve Kur'an'ın ekran kapalıyken çalınması · `dataSync`: kullanıcının başlattığı ses indirmeleri. Kısa ekran videosu istenirse: ezan bildirimini ve Kur'an oynatıcı bildirimini gösteren 20-30 sn'lik kayıt |
 | Konum | Yalnızca ön planda (arka plan konumu kullanılmıyor) |
-| Paket yükleme izni (REQUEST_INSTALL_PACKAGES) | Play sürümünde GitHub güncellemesi kapalıdır; Play bu izni reddederse Play sürümünden kaldırılacak |
+| Paket yükleme izni (REQUEST_INSTALL_PACKAGES) | GitHub APK varyantında kalır; Play AAB varyantının birleştirilmiş manifestinden kaldırılır |
 | Mağaza: Kategori | Yaşam tarzı · Etiketler: Din, Takvim |
-| İletişim e-postası | (kendi e-postan) |
+| İletişim e-postası | hknkaradogan@gmail.com |
 
 ## 6. Kapalı test → yayın
 1. GitHub → **Actions → Play Store'a gönder → Run workflow** → track: **alpha** (kapalı test)
