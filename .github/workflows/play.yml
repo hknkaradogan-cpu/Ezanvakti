@@ -32,12 +32,18 @@ jobs:
           STORE_PASS: ${{ secrets.SIGNING_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+          INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
         run: |
           [ -n "$J" ] || { echo "PLAY_SERVICE_ACCOUNT_JSON eksik — docs/PLAY_KURULUM.md 4. adım"; exit 1; }
           [ -n "$K" ] || { echo "SIGNING_KEYSTORE_BASE64 eksik — docs/IMZALAMA.md"; exit 1; }
           [ -n "$STORE_PASS" ] || { echo "SIGNING_STORE_PASSWORD eksik"; exit 1; }
           [ -n "$KEY_ALIAS" ] || { echo "SIGNING_KEY_ALIAS eksik"; exit 1; }
           [ -n "$KEY_PASS" ] || { echo "SIGNING_KEY_PASSWORD eksik"; exit 1; }
+          [[ "$APP_ID" =~ ^ca-app-pub-[0-9]+~[0-9]+$ ]] || { echo "ADMOB_APP_ID geçersiz veya eksik"; exit 1; }
+          [[ "$BANNER_ID" =~ ^ca-app-pub-[0-9]+/[0-9]+$ ]] || { echo "ADMOB_BANNER_ID geçersiz veya eksik"; exit 1; }
+          [[ "$INTERSTITIAL_ID" =~ ^ca-app-pub-[0-9]+/[0-9]+$ ]] || { echo "ADMOB_INTERSTITIAL_ID geçersiz veya eksik"; exit 1; }
           echo "$K" | base64 -d > "$RUNNER_TEMP/release.jks"
           keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$STORE_PASS" -alias "$KEY_ALIAS" >/dev/null
           echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
@@ -62,6 +68,9 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
         run: gradle --no-daemon bundlePlayRelease
       - uses: ruby/setup-ruby@v1
         with: { ruby-version: "3.3" }
