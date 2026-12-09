@@ -33,6 +33,6 @@ Namaz Vakti: Ezan ve Kıble, Türkiye'de ve dünyanın her yerinde namaz vakitle
 • Türkçe, İngilizce ve Arapça; açık, koyu ve otomatik tema
 
 🔒 GİZLİLİK
-Hesap ve analiz aracı yoktur. Konumunuz ve kişisel kayıtlarınız telefonunuzda kalır; dilediğiniz an dışa aktarabilir veya silebilirsiniz.
+Hesap ve analiz aracı yoktur. Namaz takibi ve ayarlarınız telefonunuzda saklanır. Harita, yakındaki camiler ve çevrimiçi vakit gibi isteğe bağlı özellikler için ilgili hizmetlere konum veya arama bilgisi gönderilebilir. Ayrıntılar gizlilik politikasındadır.
 
 By-Hkn
