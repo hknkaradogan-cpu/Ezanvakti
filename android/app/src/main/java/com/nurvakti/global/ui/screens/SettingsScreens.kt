@@ -152,7 +152,7 @@ import kotlinx.serialization.json.JsonElement
                 OutlinedButton({ exportLauncher.launch("nurvakti-verilerim.json") }, Modifier.fillMaxWidth()) { Icon(Icons.Filled.Upload, null); Text(t("Verilerimi dışa aktar (JSON)")) }
                 OutlinedButton({ confirmDelete = true }, Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
                     Icon(Icons.Filled.DeleteForever, null); Text(t("Tüm verilerimi sil")) }
-                TextButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(com.nurvakti.global.BuildConfig.WEB_BASE + "gizlilik.html"))) }) { Text(t("Gizlilik politikası")) }
+                TextButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(com.nurvakti.global.BuildConfig.WEB_BASE + "privacy-policy.html"))) }) { Text(t("Gizlilik politikası")) }
             }
             TextButton({ go("about") }) { Text(t("Hakkında ve lisanslar")) }
         }

@@ -41,4 +41,4 @@ Telefondan yeniden derlemek: **Actions → APK + Web derleme → Run workflow**.
 ## Bilgisayarda geliştirme
 Android Studio ile `android/` klasörünü açın. Release imzalama için `docs/IMZALAMA.md`.
 
-Lisanslar ve kaynaklar: `docs/LISANSLAR.md` · Play Store: `docs/PLAY_STORE.md` · Gizlilik: `web/gizlilik.html`
+Lisanslar ve kaynaklar: `docs/LISANSLAR.md` · Play Store: `docs/PLAY_STORE.md` · Gizlilik: `web/privacy-policy.html`

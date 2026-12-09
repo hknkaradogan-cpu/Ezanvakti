@@ -11,7 +11,7 @@ Her şey depoda hazır. Senin yapacağın yalnızca Google hesabıyla yapılabil
 | Öne çıkan görsel 1024×500 | `fastlane/metadata/android/<dil>/images/featureGraphic.png` |
 | 9 telefon ekran görüntüsü (başlıklı, TR ve EN) | `fastlane/metadata/android/<dil>/images/phoneScreenshots/` |
 | Play'e yüklenecek paket (.aab) | Her GitHub sürümünde `NamazVakti-…-playstore.aab` |
-| Gizlilik politikası | https://hknkaradogan-cpu.github.io/Ezanvakti/gizlilik.html (GitHub Pages açıldığında) |
+| Gizlilik politikası | https://hknkaradogan-cpu.github.io/Ezanvakti/privacy-policy.html (GitHub Pages açıldığında) |
 | Otomatik yükleme | `.github/workflows/play.yml` |
 
 Ekran görüntüleri her derlemede emülatörde yeniden çekilir; uygulama değişince mağaza görselleri de güncellenir.
@@ -53,7 +53,7 @@ Play Console → **Uygulama oluştur**
 ## 5. Formlar (Uygulama içeriği bölümü) — hazır cevaplar
 | Form | Cevap |
 |---|---|
-| Gizlilik politikası | https://hknkaradogan-cpu.github.io/Ezanvakti/gizlilik.html |
+| Gizlilik politikası | https://hknkaradogan-cpu.github.io/Ezanvakti/privacy-policy.html |
 | Uygulama erişimi | Tüm işlevler özel erişim olmadan kullanılabilir |
 | Reklamlar | **Evet**, uygulama reklam içeriyor (Google AdMob: banner + geçiş reklamı) |
 | Reklam kimliği (Advertising ID) | **Evet**, kullanılıyor · Amaç: **Reklam veya pazarlama** |

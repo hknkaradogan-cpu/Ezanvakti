@@ -65,7 +65,7 @@ Not: Play Console'da her dil için ayrı listeleme açın (tr-TR varsayılan, en
 - **Kesin alarm (SCHEDULE_EXACT_ALARM):** Gerekçe: "Ezan, kullanıcının seçtiği namaz vaktinde tam dakikasında çalmalıdır." (USE_EXACT_ALARM kullanılmadı; izin kullanıcıdan istenir.)
 - **Ön plan hizmeti türleri:** `mediaPlayback` (ezan ve Kur'an sesi), `dataSync` (indirmeler). Play Console'daki ön plan hizmeti beyanında kısa video/açıklama istenebilir.
 - **Konum:** Yalnızca uygulama açıkken / ön planda (arka plan konumu istenmez).
-- **Gizlilik politikası URL'si:** https://hknkaradogan-cpu.github.io/Ezanvakti/gizlilik.html
+- **Gizlilik politikası URL'si:** https://hknkaradogan-cpu.github.io/Ezanvakti/privacy-policy.html
 - **Hedef kitle:** 13 yaş ve üzeri genel kitle.
 
 ## Yükleme
