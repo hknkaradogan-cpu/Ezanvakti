@@ -92,6 +92,8 @@ object Ads {
 
     private fun loadInter(ctx: Context) {
         if (inter != null || loading) return
+        // Gerçek geçiş reklamı birimi verilmediyse yayın sürümünde Google test reklamı gösterme.
+        if (!BuildConfig.DEBUG && BuildConfig.ADMOB_INTERSTITIAL.startsWith("ca-app-pub-3940256099942544")) return
         loading = true
         InterstitialAd.load(ctx, BuildConfig.ADMOB_INTERSTITIAL, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
             override fun onAdLoaded(ad: InterstitialAd) { loading = false; inter = ad; Log.i(TAG, "interstitial loaded") }
