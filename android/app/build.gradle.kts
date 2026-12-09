@@ -23,6 +23,12 @@ android {
     namespace = "com.nurvakti.global"
     compileSdk = 36
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") { dimension = "distribution" }
+        create("play") { dimension = "distribution" }
+    }
+
     defaultConfig {
         applicationId = "com.nurvakti.global"
         minSdk = 26
