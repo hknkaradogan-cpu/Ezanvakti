@@ -113,7 +113,8 @@ for rid, tr, en, info, cands in RECITERS:
         sizes = {str(n): s for n, ok, s in res if ok}
         if not avail: print('YOK:', rid); continue
         entry.update({'edition': ed, 'bitrate': br, 'url': tmpl, 'surahs': avail, 'sizes': sizes, 'verified': True, 'source': src})
-        entry['ayahUrl'] = '' if ed.startswith('mp3quran:') else ayah_template(ed, br)
+        # Sure kaydı yedek kaynaktan gelse bile ayet ayet kayıt CDN'de olabilir: tüm aday sürümler denenir
+        entry['ayahUrl'] = next((t for t in (ayah_template(e, b) for e, b in ([] if ed.startswith('mp3quran:') else [(ed, br)]) + cands) if t), '')
         if ed.startswith('mp3quran:'): entry['info'] += ' · kayıt: ' + ed.split(':', 1)[1]
         print(rid, ed, br, len(avail), '/114', src, '· ayet ayet:', entry['ayahUrl'] or 'YOK')
     else:
