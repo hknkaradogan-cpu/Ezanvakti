@@ -103,7 +103,9 @@ import kotlinx.coroutines.withContext
     val list = rememberLazyListState(initialFirstVisibleItemIndex = (startAyah - 1).coerceAtLeast(0) + 1)
     val scope = rememberCoroutineScope()
     var reciterMenu by remember { mutableStateOf(false) }
-    val reciter = vm.content.reciters.firstOrNull { it.id == s.reciter } ?: vm.content.reciters.first()
+    val chosen = vm.content.reciters.firstOrNull { it.id == s.reciter } ?: vm.content.reciters.first()
+    // Namaz surelerinde altyazı için ayet ayet kaydı olan hafız gerekir; seçili hafızda yoksa kaydı olan ilk hafız çalınır.
+    val reciter = if (namaz) namazReciter(vm, chosen) else chosen
     val isThis = ps.surah == surah && ps.reciter == reciter.id
     // Ayet ayet çalınırken okunan ayet (altyazı); tek parça çalınıyorsa -1
     val liveAyah = if (isThis && ps.ayah >= 0) ps.ayah else -1
@@ -138,9 +140,10 @@ import kotlinx.coroutines.withContext
                             Text(reciter.tr, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f, fill = false)); Icon(Icons.Filled.ArrowDropDown, null)
                         }
                         Text(if (surah !in reciter.surahs) t("Bu hafızın bu sure kaydı yok") else if (namaz && reciter.ayahUrl.isBlank()) t("Bu hafızda ayet ayet kayıt yok; altyazı için başka hafız seçin")
+                            else if (namaz && reciter.id != chosen.id) t("Seçtiğiniz hafızın ayet ayet kaydı yok; altyazı için bu hafız çalınıyor")
                             else t("Hafızı değiştirmek için dokunun"), style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         DropdownMenu(reciterMenu, { reciterMenu = false }) {
-                            vm.content.reciters.forEach { r -> DropdownMenuItem(text = { Text("${r.tr} (${r.surahs.size}/114)") }, enabled = surah in r.surahs,
+                            vm.content.reciters.forEach { r -> DropdownMenuItem(text = { Text("${r.tr} (${r.surahs.size}/114)" + if (namaz && r.ayahUrl.isBlank()) " · " + t("altyazısız") else "") }, enabled = surah in r.surahs,
                                 onClick = { reciterMenu = false; vm.update { it.copy(reciter = r.id) } }) }
                         }
                     }
@@ -208,6 +211,8 @@ import kotlinx.coroutines.withContext
 }
 
 // ---------------------------------------------------------------- NAMAZ SURELERİ
+fun namazReciter(vm: AppVm, chosen: com.nurvakti.global.data.Reciter) =
+    if (chosen.ayahUrl.isNotBlank()) chosen else vm.content.reciters.firstOrNull { it.ayahUrl.isNotBlank() } ?: chosen
 /** Fâtiha her rekatta okunduğu için başta; ardından Duhâ–Nâs arası kısa sureler, Arapça harf sayısına göre en kısadan en uzuna. */
 @Composable fun NamazSureleriScreen(vm: AppVm, back: () -> Unit, go: (String) -> Unit) {
     val s = vm.settings.collectAsState().value ?: return
@@ -218,7 +223,7 @@ import kotlinx.coroutines.withContext
         fun letters(n: Int) = ar[n - 1].sumOf { a -> a.count { it in '\u0621'..'\u064A' } }
         listOf(1) + (93..114).sortedBy { letters(it) }
     }
-    val reciter = vm.content.reciters.firstOrNull { it.id == s.reciter } ?: vm.content.reciters.first()
+    val reciter = namazReciter(vm, vm.content.reciters.firstOrNull { it.id == s.reciter } ?: vm.content.reciters.first())
     val allPlaying = ps.reciter == reciter.id && ps.count >= order.size && ps.surah in order
     Column(Modifier.fillMaxSize()) {
         Bar(t("Namaz sureleri"), back)
