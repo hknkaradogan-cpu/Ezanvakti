@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -86,12 +88,16 @@ import kotlinx.coroutines.withContext
 }
 
 // ---------------------------------------------------------------- OKUYUCU (+ YASİN)
-@Composable fun ReaderScreen(vm: AppVm, surah: Int, startAyah: Int, back: () -> Unit, go: (String) -> Unit, yasin: Boolean = false) {
+@Composable fun ReaderScreen(vm: AppVm, surah: Int, startAyah: Int, back: () -> Unit, go: (String) -> Unit, yasin: Boolean = false, namaz: Boolean = false) {
     val s = vm.settings.collectAsState().value ?: return
     val su = vm.content.surahs[surah - 1]
+    val lg = lang()
+    // Yasin ve namaz surelerinde okunuş ve meal her zaman gösterilir.
+    val focus = yasin || namaz
     val ar = remember { vm.content.quran("ar")[surah - 1] }
-    val tr = remember(s.translation) { if (s.translation == "none") null else vm.content.quran(s.translation)[surah - 1] }
-    val tl = remember(s.showTranslit, yasin) { if (s.showTranslit || yasin) vm.content.quran("translit")[surah - 1] else null }
+    val trEd = if (s.translation == "none" && focus) (if (lg == "tr") "tr" else "en") else s.translation
+    val tr = remember(trEd) { if (trEd == "none") null else vm.content.quran(trEd)[surah - 1] }
+    val tl = remember(s.showTranslit, focus) { if (s.showTranslit || focus) vm.content.quran("translit")[surah - 1] else null }
     val bms by vm.dao.bookmarks().collectAsState(emptyList())
     val ps by vm.player.state.collectAsState()
     val list = rememberLazyListState(initialFirstVisibleItemIndex = (startAyah - 1).coerceAtLeast(0) + 1)
@@ -99,13 +105,18 @@ import kotlinx.coroutines.withContext
     var reciterMenu by remember { mutableStateOf(false) }
     val reciter = vm.content.reciters.firstOrNull { it.id == s.reciter } ?: vm.content.reciters.first()
     val isThis = ps.surah == surah && ps.reciter == reciter.id
+    // Ayet ayet çalınırken okunan ayet (altyazı); tek parça çalınıyorsa -1
+    val liveAyah = if (isThis && ps.ayah >= 0) ps.ayah else -1
+    var subtitle by remember { mutableStateOf(true) }
+    LaunchedEffect(liveAyah) { if (liveAyah >= 0) runCatching { list.animateScrollToItem(liveAyah.coerceAtMost(ar.size)) } }
     LaunchedEffect(list.firstVisibleItemIndex) {
+        if (namaz) return@LaunchedEffect // namaz sureleri "kaldığın yer"i değiştirmez
         val a = (list.firstVisibleItemIndex).coerceIn(1, ar.size)
         if (a != s.lastAyah || surah != s.lastSurah) vm.update { it.copy(lastSurah = surah, lastAyah = a) }
     }
     Column(Modifier.fillMaxSize()) {
         var aa by remember { mutableStateOf(false) }
-        Bar(if (yasin) t("Yasin-i Şerif") else "${su.n}. ${su.tr}", back) {
+        Bar(if (yasin) t("Yasin-i Şerif") else if (namaz) (if (lg == "tr") "${su.tr} Suresi" else su.tl) else "${su.n}. ${su.tr}", back) {
             Box {
                 IconButton({ aa = true }) { Icon(Icons.Filled.FormatSize, t("Yazı boyutu")) }
                 DropdownMenu(aa, { aa = false }) {
@@ -119,14 +130,15 @@ import kotlinx.coroutines.withContext
         Surface(color = MaterialTheme.colorScheme.primaryContainer) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    FilledIconButton({ if (isThis) vm.player.toggle() else vm.player.playSurahs(reciter, if (yasin) listOf(36) else (surah..114).toList(), surah) },
+                    FilledIconButton({ if (isThis) vm.player.toggle() else if (namaz) vm.player.playForReading(reciter, listOf(surah)) else vm.player.playSurahs(reciter, if (yasin) listOf(36) else (surah..114).toList(), surah) },
                         Modifier.size(52.dp)) { Icon(if (isThis && ps.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, t("Dinle")) }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f).clickable { reciterMenu = true }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(reciter.tr, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f, fill = false)); Icon(Icons.Filled.ArrowDropDown, null)
                         }
-                        Text(if (surah in reciter.surahs) t("Hafızı değiştirmek için dokunun") else t("Bu hafızın bu sure kaydı yok"), style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                        Text(if (surah !in reciter.surahs) t("Bu hafızın bu sure kaydı yok") else if (namaz && reciter.ayahUrl.isBlank()) t("Bu hafızda ayet ayet kayıt yok; altyazı için başka hafız seçin")
+                            else t("Hafızı değiştirmek için dokunun"), style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         DropdownMenu(reciterMenu, { reciterMenu = false }) {
                             vm.content.reciters.forEach { r -> DropdownMenuItem(text = { Text("${r.tr} (${r.surahs.size}/114)") }, enabled = surah in r.surahs,
                                 onClick = { reciterMenu = false; vm.update { it.copy(reciter = r.id) } }) }
@@ -134,6 +146,8 @@ import kotlinx.coroutines.withContext
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    if (namaz) IconButton({ subtitle = !subtitle }) { Icon(if (subtitle) Icons.Filled.Subtitles else Icons.Filled.SubtitlesOff, t("Altyazı"),
+                        tint = if (subtitle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
                     IconButton({ vm.player.cycleRepeat() }) { Icon(when (ps.repeat) { Player.REPEAT_MODE_ONE -> Icons.Filled.RepeatOne; else -> Icons.Filled.Repeat }, t("Tekrar"),
                         tint = if (ps.repeat == Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary) }
                     IconButton({ vm.downloadSurah(reciter.id, surah); vm.toast("İndirme başladı — İndirme merkezinden takip edebilirsiniz") }) { Icon(Icons.Filled.Download, t("İndir")) }
@@ -146,19 +160,20 @@ import kotlinx.coroutines.withContext
                 ps.error?.let { if (isThis) Text(t(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         }
-        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(su.ar, fontSize = 30.sp); Text("${su.tr} · ${su.ayahs} ${t("ayet")}", style = MaterialTheme.typography.titleMedium)
-                    if (surah != 1 && surah != 9) ArabicText("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", s.quranFont, Modifier.padding(top = 8.dp))
-                    if (yasin) Text(t("Okunuş: Latin harfli transliterasyon (tanzil.net). Meal: Diyanet İşleri Başkanlığı."), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    if (surah != 1 && surah != 9) Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (liveAyah == 0) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent).padding(horizontal = 8.dp)) {
+                        ArabicText("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", s.quranFont, Modifier.padding(top = 8.dp)) }
+                    if (focus) Text(t("Okunuş: Latin harfli transliterasyon (tanzil.net). Meal: Diyanet İşleri Başkanlığı."), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                 }
             }
             itemsIndexed(ar) { i, txt ->
                 val a = i + 1
                 val bm = bms.any { it.surah == surah && it.ayah == a && it.kind == "bookmark" }
                 val fav = bms.any { it.surah == surah && it.ayah == a && it.kind == "fav" }
-                SectionCard {
+                SectionCard(highlight = a == liveAyah) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("$surah:$a", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         IconButton({ scope.launch { if (bm) vm.dao.delBookmark(surah, a, "bookmark") else vm.dao.addBookmark(Bookmark(0, surah, a, "bookmark", System.currentTimeMillis())) } }) {
@@ -171,6 +186,74 @@ import kotlinx.coroutines.withContext
                     tr?.let { Spacer(Modifier.height(6.dp)); Text(it[i], style = MaterialTheme.typography.bodyLarge) }
                 }
             }
+        }
+        // Altyazı: ayet ayet dinlerken o an okunan ayetin Arapçası, okunuşu ve meali
+        if (namaz && subtitle && liveAyah >= 0) Surface(color = MaterialTheme.colorScheme.secondaryContainer, tonalElevation = 3.dp) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(if (liveAyah == 0) t("Besmele") else "${su.tr} · ${liveAyah}. ${t("ayet")}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                if (liveAyah == 0) {
+                    ArabicText("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", s.quranFont)
+                    Text("Bismillâhirrahmânirrahîm", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
+                    Text(t("Rahmân ve Rahîm olan Allah'ın adıyla."), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                } else {
+                    val k = liveAyah - 1
+                    ArabicText(ar[k], s.quranFont)
+                    tl?.let { Text(it[k], style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center) }
+                    tr?.let { Text(it[k], style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center) }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- NAMAZ SURELERİ
+/** Fâtiha her rekatta okunduğu için başta; ardından Duhâ–Nâs arası kısa sureler, Arapça harf sayısına göre en kısadan en uzuna. */
+@Composable fun NamazSureleriScreen(vm: AppVm, back: () -> Unit, go: (String) -> Unit) {
+    val s = vm.settings.collectAsState().value ?: return
+    val ps by vm.player.state.collectAsState()
+    val lg = lang()
+    val order = remember {
+        val ar = vm.content.quran("ar")
+        fun letters(n: Int) = ar[n - 1].sumOf { a -> a.count { it in '\u0621'..'\u064A' } }
+        listOf(1) + (93..114).sortedBy { letters(it) }
+    }
+    val reciter = vm.content.reciters.firstOrNull { it.id == s.reciter } ?: vm.content.reciters.first()
+    val allPlaying = ps.reciter == reciter.id && ps.count >= order.size && ps.surah in order
+    Column(Modifier.fillMaxSize()) {
+        Bar(t("Namaz sureleri"), back)
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                Text(t("Namazda Fâtiha'dan sonra okunabilecek kısa sureler, en kısadan en uzuna sıralandı. Her surede Arapça metin, okunuş ve Türkçe meal var; dinlerken okunan ayet ekranda altyazı gibi gösterilir."),
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            item {
+                Button({ if (allPlaying) vm.player.toggle() else vm.player.playForReading(reciter, order) }, Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(18.dp)) {
+                    Icon(if (allPlaying && ps.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, null); Spacer(Modifier.width(8.dp))
+                    Text(t("Hepsini sırayla dinle"), fontWeight = FontWeight.SemiBold)
+                }
+                Text("${t("Hafız")}: ${reciter.tr}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp).clickable { go("reciters") })
+            }
+            itemsIndexed(order) { i, n ->
+                val su = vm.content.surahs[n - 1]
+                val now = ps.surah == n && ps.reciter == reciter.id
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                    .background(if (now) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+                    .clickable { go("namazsure/$n") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                        Text("${i + 1}", fontWeight = FontWeight.Bold) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(if (lg == "tr") "${su.tr} Suresi" else su.tl, style = MaterialTheme.typography.titleMedium)
+                        Text(if (n == 1) t("Her rekatta okunur") + " · ${su.ayahs} ${t("ayet")}" else "${su.ayahs} ${t("ayet")} · ${su.n}. ${t("sure")}", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text(su.ar, fontSize = 20.sp)
+                    IconButton({ if (now) vm.player.toggle() else vm.player.playForReading(reciter, listOf(n)) }) {
+                        Icon(if (now && ps.playing) Icons.Filled.PauseCircle else Icons.Filled.PlayCircle, t("Dinle"), tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+            item { SourceLine(t("Arapça metin: Kral Fahd Kur'an Basım Kompleksi Uthmani metni (QuranEnc). Okunuş: tanzil.net. Türkçe meal: Diyanet İşleri Başkanlığı. Ayet ayet ses: AlQuran Cloud CDN (cdn.islamic.network).")) }
         }
     }
 }

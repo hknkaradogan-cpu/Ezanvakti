@@ -25,6 +25,8 @@ data class PlayerState(
     val title: String = "", val subtitle: String = "", val index: Int = 0, val count: Int = 0,
     val position: Long = 0, val duration: Long = 0, val repeat: Int = Player.REPEAT_MODE_OFF,
     val surah: Int = 0, val reciter: String = "", val error: String? = null, val volume: Float = 1f,
+    /** Ayet ayet çalınıyorsa o an okunan ayet (0: besmele), sure tek parça çalınıyorsa -1. */
+    val ayah: Int = -1,
 )
 
 /** Arayüz ile PlaybackService arasındaki bağlantı (MediaController). */
@@ -54,7 +56,8 @@ class PlayerConn(private val ctx: Context, private val content: Content) {
         val ex = c.currentMediaItem?.mediaMetadata?.extras
         _state.value = PlayerState(true, c.isPlaying, c.playbackState == Player.STATE_BUFFERING, md.title?.toString() ?: "", md.artist?.toString() ?: "",
             c.currentMediaItemIndex, c.mediaItemCount, c.currentPosition, c.duration.coerceAtLeast(0), c.repeatMode,
-            ex?.getInt("surah") ?: 0, ex?.getString("reciter") ?: "", c.playerError?.let { "Ses açılamadı: ${it.errorCodeName}. İnternet bağlantınızı veya indirmeyi kontrol edin." }, c.volume)
+            ex?.getInt("surah") ?: 0, ex?.getString("reciter") ?: "", c.playerError?.let { "Ses açılamadı: ${it.errorCodeName}. İnternet bağlantınızı veya indirmeyi kontrol edin." }, c.volume,
+            ex?.getInt("ayah", -1) ?: -1)
     }
 
     /** Hafızın mevcut surelerinden oynatma listesi kurar; indirilmiş dosya varsa internetsiz o dosya çalınır. */
@@ -76,6 +79,42 @@ class PlayerConn(private val ctx: Context, private val content: Content) {
             c.prepare(); c.play()
         }
     }
+    /**
+     * Sureleri ayet ayet çalar; böylece okunan ayet ekranda altyazı gibi gösterilebilir. Besmele (Fâtiha ve Tevbe dışında) her surenin başına eklenir.
+     * Hafızın ayet kayıtları yoksa ya da internet yokken sure indirilmişse false döner; o zaman sure tek parça çalınmalıdır.
+     */
+    fun playAyahs(r: Reciter, surahs: List<Int>): Boolean {
+        if (r.ayahUrl.isBlank()) return false
+        val list = surahs.filter { it in r.surahs }
+        if (list.isEmpty()) return false
+        if (!online() && list.any { content.quranFile(r.id, it).let { f -> f.exists() && f.length() > 0 } }) return false
+        val offsets = IntArray(115); for (n in 1..114) offsets[n] = offsets[n - 1] + if (n == 1) 0 else content.surahs[n - 2].ayahs
+        connect {
+            val c = controller ?: return@connect
+            val items = ArrayList<MediaItem>()
+            for (n in list) {
+                val s = content.surahs[n - 1]
+                val ayahs = (if (n != 1 && n != 9) listOf(0) else emptyList()) + (1..s.ayahs)
+                for (a in ayahs) {
+                    val g = if (a == 0) 1 else offsets[n] + a
+                    items += MediaItem.Builder().setMediaId("${r.id}:$n:$a").setUri(Uri.parse(r.ayahAudio(g))).setMediaMetadata(
+                        MediaMetadata.Builder().setTitle("${s.tr} Suresi" + if (a == 0) " · Besmele" else " · $a. ayet").setArtist(r.tr).setAlbumTitle("Namaz sureleri")
+                            .setArtworkUri(Uri.parse("android.resource://${ctx.packageName}/drawable/artwork"))
+                            .setExtras(Bundle().apply { putInt("surah", n); putInt("ayah", a); putString("reciter", r.id) }).build()).build()
+                }
+            }
+            c.setMediaItems(items, 0, 0)
+            c.prepare(); c.play()
+        }
+        return true
+    }
+    private fun online(): Boolean {
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java) ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+    /** Ayet ayet çalmayı dener, olmazsa sureleri tek parça çalar. */
+    fun playForReading(r: Reciter, surahs: List<Int>) { if (!playAyahs(r, surahs)) playSurahs(r, surahs, surahs.first()) }
     fun toggle() { controller?.let { if (it.isPlaying) it.pause() else { if (it.playbackState == Player.STATE_IDLE) it.prepare(); it.play() } } }
     fun next() { controller?.seekToNextMediaItem() }
     fun prev() { controller?.seekToPreviousMediaItem() }

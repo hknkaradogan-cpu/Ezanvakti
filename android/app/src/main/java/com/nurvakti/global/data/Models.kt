@@ -21,8 +21,11 @@ import kotlinx.serialization.Serializable
     val id: String, val tr: String, val en: String, val info: String, val source: String,
     val edition: String, val bitrate: Int, val url: String, val surahs: List<Int>,
     val sizes: Map<String, Long> = emptyMap(), val verified: Boolean = false,
+    /** Ayet ayet ses dosyası şablonu ({g}: 1-6236 genel ayet numarası). CI sunucuda doğrularsa dolar; boşsa yalnızca tek parça sure vardır. */
+    val ayahUrl: String = "",
 ) {
     fun surahUrl(n: Int) = url.replace("{nnn}", "%03d".format(n)).replace("{n}", n.toString())
+    fun ayahAudio(global: Int) = ayahUrl.replace("{g}", global.toString())
     val complete get() = surahs.size == 114
 }
 @Serializable data class ReciterFile(val generated: String = "", val reciters: List<Reciter>)

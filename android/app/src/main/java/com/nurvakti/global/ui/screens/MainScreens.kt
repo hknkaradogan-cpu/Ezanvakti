@@ -265,7 +265,7 @@ val MODE_TR = mapOf(AlertMode.FULL to "Tam ezan", AlertMode.SHORT to "Kısa ezan
 @Composable fun MenuScreen(go: (String) -> Unit) {
     val items = listOf(
         Triple(Icons.Filled.Headphones, "Hafızlar ve dinleme", "reciters"), Triple(Icons.AutoMirrored.Filled.MenuBook, "Yasin-i Şerif", "yasin"),
-        Triple(Icons.Filled.Bookmark, "Yer imleri", "bookmarks"), Triple(Icons.Filled.VolumeUp, "Ezan ayarları", "ezan"),
+        Triple(Icons.Filled.LibraryMusic, "Namaz sureleri", "namazsureleri"), Triple(Icons.Filled.Bookmark, "Yer imleri", "bookmarks"), Triple(Icons.Filled.VolumeUp, "Ezan ayarları", "ezan"),
         Triple(Icons.Filled.Download, "İndirme merkezi", "downloads"), Triple(Icons.Filled.FavoriteBorder, "Dualar", "dualar"),
         Triple(Icons.Filled.TouchApp, "Zikirmatik", "zikir"), Triple(Icons.Filled.AutoAwesome, "Esmâü'l-Hüsnâ", "esma"),
         Triple(Icons.Filled.NightsStay, "Ramazan", "ramazan"), Triple(Icons.Filled.CalendarMonth, "Dini takvim", "takvim"),

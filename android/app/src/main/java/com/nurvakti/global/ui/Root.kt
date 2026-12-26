@@ -40,7 +40,7 @@ private data class Tab(val route: String, val label: String, val icon: androidx.
 private val TABS = listOf(Tab("home", "Ana sayfa", Icons.Filled.Home), Tab("times", "Vakitler", Icons.Filled.AccessTime),
     Tab("quran", "Kur'an", Icons.AutoMirrored.Filled.MenuBook), Tab("qibla", "Kıble", Icons.Filled.Explore), Tab("menu", "Menü", Icons.Filled.GridView))
 
-private val CONTENT_ROUTES = listOf("reader", "yasin", "dualar", "zikir", "esma", "rehber", "takvim", "ramazan", "zekat", "camiler", "bookmarks", "tracker", "reciters")
+private val CONTENT_ROUTES = listOf("reader", "yasin", "namazsure", "dualar", "zikir", "esma", "rehber", "takvim", "ramazan", "zekat", "camiler", "bookmarks", "tracker", "reciters")
 
 @Composable fun NurRoot(vm: AppVm, openTarget: String?) {
     val s by vm.settings.collectAsState()
@@ -105,6 +105,10 @@ private fun androidx.navigation.NavGraphBuilder.routes(vm: AppVm, nav: NavHostCo
     }
     composable("reciters") { RecitersScreen(vm, back, go) }
     composable("yasin") { ReaderScreen(vm, 36, 1, back, go, yasin = true) }
+    composable("namazsureleri") { NamazSureleriScreen(vm, back, go) }
+    composable("namazsure/{s}", arguments = listOf(navArgument("s") { type = NavType.IntType })) {
+        ReaderScreen(vm, it.arguments?.getInt("s") ?: 1, 1, back, go, namaz = true)
+    }
     composable("player") { PlayerScreen(vm, back) }
     composable("bookmarks") { BookmarksScreen(vm, back, go) }
     composable("settings") { SettingsScreen(vm, back, go) }

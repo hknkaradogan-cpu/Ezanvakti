@@ -4,6 +4,14 @@ HTTP HEAD ile tek tek kontrol edilir; yalnızca gerçekten erişilebilen sureler
 import json, os, sys, concurrent.futures, urllib.request
 B = os.path.join(os.path.dirname(__file__), '..', 'web')
 CDN = 'https://cdn.islamic.network/quran/audio-surah/{br}/{ed}/{n}.mp3'
+# Ayet ayet kayıtlar (namaz surelerinde altyazı için); {g} = 1-6236 genel ayet numarası
+AYAH = 'https://cdn.islamic.network/quran/audio/{br}/{ed}/{g}.mp3'
+def ayah_template(ed, br):
+    """Hafızın ayet kayıtlarını ilk ayet (besmele), kısa surelerin başı ve son ayetle dener; çalışan şablonu döndürür."""
+    for b in dict.fromkeys([br, 128, 64, 192, 32]):
+        t = AYAH.replace('{br}', str(b)).replace('{ed}', ed)
+        if all(head(t.replace('{g}', str(g)))[0] for g in (1, 6046, 6236)): return t
+    return ''
 RECITERS = [
  ('alafasy','Mişari Raşid el-Afasi','Mishary Rashid Alafasy','Kuveyt · Hafs an Âsım · Murattal',[('ar.alafasy',128),('ar.alafasy',64)]),
  ('husary','Mahmud Halil el-Husari','Mahmoud Khalil Al-Husary','Mısır · Hafs an Âsım · Murattal',[('ar.husary',128),('ar.husary',64)]),
@@ -105,8 +113,9 @@ for rid, tr, en, info, cands in RECITERS:
         sizes = {str(n): s for n, ok, s in res if ok}
         if not avail: print('YOK:', rid); continue
         entry.update({'edition': ed, 'bitrate': br, 'url': tmpl, 'surahs': avail, 'sizes': sizes, 'verified': True, 'source': src})
+        entry['ayahUrl'] = '' if ed.startswith('mp3quran:') else ayah_template(ed, br)
         if ed.startswith('mp3quran:'): entry['info'] += ' · kayıt: ' + ed.split(':', 1)[1]
-        print(rid, ed, br, len(avail), '/114', src)
+        print(rid, ed, br, len(avail), '/114', src, '· ayet ayet:', entry['ayahUrl'] or 'YOK')
     else:
         old = prev.get(rid)
         if old: entry = old
