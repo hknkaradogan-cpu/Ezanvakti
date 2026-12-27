@@ -19,6 +19,7 @@ class Content(private val ctx: Context) {
     @Synchronized fun quran(edition: String): List<List<String>> =
         quranCache.getOrPut(edition) { json.decodeFromString(text("quran/$edition.json")) }
 
+    val mealInfo: Map<String, MealInfo> by lazy { json.decodeFromString(text("quran/meal_kaynak.json")) }
     val duas: DuaFile by lazy { json.decodeFromString(text("content/dualar.json")) }
     val esma: List<Esma> by lazy { json.decodeFromString(text("content/esma.json")) }
     val hadis: List<Hadis> by lazy { json.decodeFromString(text("content/hadis.json")) }

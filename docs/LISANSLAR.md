@@ -15,7 +15,9 @@ AlQuran Cloud CDN (`cdn.islamic.network/quran/audio-surah/...`). Islamic Network
 
 ## Kur'an metni ve mealler
 - Arapça Uthmani metin: Kral Fahd Kur'an Basım Kompleksi (QuranEnc) — `quran-json` 3.1.2 npm paketi (CC BY 4.0)
-- Türkçe meal: Diyanet İşleri Başkanlığı (tanzil.net, `tr.diyanet`); İngilizce: Saheeh International; Latin transliterasyon: tanzil.net. Tanzil çevirileri ticari olmayan kullanım ve kaynak gösterilerek dağıtım için sunulur.
+- Mealler: [QuranEnc.com](https://quranenc.com) — Türkçe `turkish_rwwad` (Rowwad Translation Center), İngilizce `english_saheeh` (Saheeh International / Noor International Center). Sürümler `web/data/quran/meal_kaynak.json` dosyasında. `tools/fetch_meal.py` ile alınır (Actions → "Meali QuranEnc'ten güncelle"). Şartlar: metin değiştirilmez; yayıncı, kaynak ve sürüm yazılır; hatalar QuranEnc'e bildirilir; güncel sürüm kullanılır; meal gösterilirken uygunsuz reklam bulunmaz (uygulama Kur'an ekranlarında hiç reklam göstermez).
+- Latin okunuş: `tools/build_okunus.py` ile Arapça metinden üretilir; dış kaynak kullanılmaz.
+- 28.12.2026'ya kadar kullanılan Tanzil kaynaklı Diyanet meali ve transliterasyon, ticari olmayan kullanım şartı nedeniyle kaldırıldı.
 
 ## Diğer veriler
 - Ülke / il / ilçe listesi: [countries-states-cities-database](https://github.com/dr5hn/countries-states-cities-database) (ODbL 1.0)

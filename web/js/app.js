@@ -196,7 +196,7 @@ const dfmt = (o, opt = { day: 'numeric', month: 'long', year: 'numeric', weekday
 routes.onboard = async () => `<div class="view" style="padding-top:40px">
   <div class="hero center"><img src="icons/icon-192.png" width="96" height="96" alt="" style="border-radius:24px"><div class="brand" style="font-size:20px;margin-top:8px">NAMAZ VAKTİ · EZAN VE KIBLE</div><div>${t('Her vakitte, her yerde, huzurla.')}</div><div class="gold" style="font-weight:800">By-Hkn</div></div>
   <div class="card"><h3>${t('Dil / Language / اللغة')}</h3><div class="chips">${[['tr', 'Türkçe'], ['en', 'English'], ['ar', 'العربية']].map(([c, n]) => `<button class="chip ${S.lang === c ? 'on' : ''}" data-a="lang" data-v="${c}">${n}</button>`).join('')}</div>
-  <h3>${t('Konum izni')}</h3><p>${t('Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için konumunuz kullanılır. Konumunuz yalnızca telefonunuzda işlenir; hiçbir sunucuya gönderilmez.')}</p>
+  <h3>${t('Konum izni')}</h3><p>${t('Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için konumunuz kullanılır; hesap telefonunuzda yapılır. Yakındaki camiler, harita, şehir adını bulma ve isteğe bağlı çevrimiçi vakit özelliklerinde konumunuz ilgili hizmete (ör. OpenStreetMap, Google) gönderilir. Reklam için kullanılmaz. Ayrıntılar gizlilik politikasındadır.')}</p>
   <button class="btn w" data-a="gps">${t('Konumumu kullan')}</button><p></p><button class="btn o w" data-a="manualloc">${t('Şehri elle seçeceğim')}</button>
   <p class="mut">${t('Web sürümü (iPhone/PC): ezan ve bildirimler yalnızca uygulama açıkken çalar. Ekran kapalıyken ezan için Android uygulamasını kullanın.')}</p>
   <button class="btn w" data-a="startapp">${t('Başla')}</button></div></div>`;
@@ -280,8 +280,9 @@ routes.quran = async (q = '') => {
    <input id="qs" placeholder="${t('Sure adı veya ayet içinde kelime ara')}" value="${esc(q)}" data-enter="quran">
    <p></p><div class="card" data-a="nav" data-v="reader/${S.last[0]}/${S.last[1]}"><h3>${t('Kaldığın yerden devam')}</h3><b>${esc(su[S.last[0] - 1].tr)} · ${t('Ayet')} ${S.last[1]}</b></div>
    ${hits}<div class="list">${list.map(s => `<a class="item" href="#/reader/${s.n}/1"><span class="num">${s.n}</span><div class="grow"><b>${esc(S.lang === 'tr' ? s.tr : s.tl)}</b><div class="mut">${esc(s.en)} · ${s.ayahs} ${t('ayet')} · ${t(s.type === 'meccan' ? 'Mekkî' : 'Medenî')}</div></div><span class="ar" style="font-size:22px">${s.ar}</span></a>`).join('')}</div>
-   <p class="mut">${t("Arapça metin: Kral Fahd Kur'an Basım Kompleksi Uthmani metni (QuranEnc). Türkçe meal: Diyanet İşleri Başkanlığı (tanzil.net). İngilizce: Saheeh International.")}</p></div>`;
+   <p class="mut">${t("Arapça metin: Kral Fahd Kur'an Basım Kompleksi Uthmani metni (QuranEnc). Türkçe meal: Rowwad Tercüme Merkezi. İngilizce: Saheeh International (Noor International Center).")}<br>${await mealSource()}</p></div>`;
 };
+const mealSource = async ed => { const m = await data('quran/meal_kaynak.json'); return (ed ? [ed] : ['tr', 'en']).filter(k => m[k]).map(k => `${k === 'tr' ? 'Türkçe meal: Rowwad Translation Center' : 'English: Saheeh International, Noor International Center'} · <a href="https://quranenc.com" rel="noopener">QuranEnc.com</a> · v${esc(m[k].version)}`).join('<br>'); };
 routes.reader = async (sn = '1', an = '1', mode = '') => {
   const s = +sn, startA = +an, yasin = mode === 'yasin';
   const [su, ar, rs] = await Promise.all([data('quran/surahs.json'), data('quran/ar.json'), data('media/reciters.json')]);
@@ -300,10 +301,10 @@ routes.reader = async (sn = '1', an = '1', mode = '') => {
    ${r.surahs.includes(s) ? '' : `<p class="err">${t('Bu hafızın bu sure kaydı yok')}</p>`}</div>
    <div class="center"><div class="ar" style="text-align:center;font-size:32px">${info.ar}</div><b>${esc(info.tr)} · ${info.ayahs} ${t('ayet')}</b>
    ${s !== 1 && s !== 9 ? `<div class="ar" style="text-align:center;font-size:${S.font}px">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>` : ''}
-   ${yasin ? `<p class="mut">${t('Okunuş: Latin harfli transliterasyon (tanzil.net). Meal: Diyanet İşleri Başkanlığı.')}</p>` : ''}</div>
+   ${tr ? `<p class="mut">${await mealSource(S.translation)}</p>` : ''}${tl ? `<p class="mut">${t('Okunuş yardımcıdır, Arapça metinden otomatik üretilmiştir; doğru okuma için Arapça metni ve hafızı esas alın.')}</p>` : ''}</div>
    ${ar[s - 1].map((x, i) => `<div class="card" id="a${i + 1}"><div class="row"><b class="grow" style="color:var(--em)">${s}:${i + 1}</b>
     <button class="ib" data-a="bm" data-s="${s}" data-n="${i + 1}" data-k="b">${bm(i + 1, 'b') ? '🔖' : '📑'}</button><button class="ib" data-a="bm" data-s="${s}" data-n="${i + 1}" data-k="f">${bm(i + 1, 'f') ? '❤️' : '🤍'}</button></div>
-    <div class="ar" style="font-size:${S.font}px">${esc(x)}</div>${tl ? `<div style="color:var(--gold)">${esc(tl[s - 1][i])}</div>` : ''}${tr ? `<p>${esc(tr[s - 1][i])}</p>` : ''}</div>`).join('')}
+    <div class="ar" style="font-size:${S.font}px">${esc(x)}</div>${tl ? `<div style="color:var(--gold)">${esc(tl[s - 1][i])}</div>` : ''}${tr ? `<p style="white-space:pre-line">${esc(tr[s - 1][i])}</p>` : ''}</div>`).join('')}
    <div class="row" style="justify-content:space-between">${s > 1 ? `<a class="btn o" href="#/reader/${s - 1}/1">‹ ${esc(su[s - 2].tr)}</a>` : '<span></span>'}${s < 114 ? `<a class="btn o" href="#/reader/${s + 1}/1">${esc(su[s].tr)} ›</a>` : ''}</div></div>`;
 };
 routes.reciters = async (open = '') => {
@@ -414,7 +415,7 @@ routes.settings = async () => {
   <div class="card"><h3>${t('Vakit düzeltmeleri (dakika)')}</h3>${['imsak', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(k => `<div class="kv"><span>${pn(k)}</span><span><button class="btn o s" data-a="off" data-k="${k}" data-v="-1">−</button> <b style="display:inline-block;width:36px;text-align:center">${S.offsets[k] || 0}</b> <button class="btn o s" data-a="off" data-k="${k}" data-v="1">+</button></span></div>`).join('')}</div>
   <div class="card"><h3>${t('Hicri takvim')}</h3><select data-s="hijriAdjust" data-num="1">${[-2, -1, 0, 1, 2].map(v => opt(String(v), String(S.hijriAdjust), (v > 0 ? '+' : '') + v + ' ' + t('gün'))).join('')}</select>
    <p class="mut">${t("Hicri tarih Ümmü'l-Kurâ takvimiyle hesaplanır. Ülkenizdeki resmî ilanla 1-2 gün fark varsa buradan düzeltebilirsiniz. Türkiye'de dini günler Diyanet'in yayımladığı listeden gösterilir.")}</p></div>
-  <div class="card"><h3>${t("Kur'an")}</h3><label>${t('Meal')}</label><select data-s="translation">${opt('tr', S.translation, 'Türkçe (Diyanet)')}${opt('en', S.translation, 'English (Saheeh Intl.)')}${opt('none', S.translation, t('Gösterme'))}</select>
+  <div class="card"><h3>${t("Kur'an")}</h3><label>${t('Meal')}</label><select data-s="translation">${opt('tr', S.translation, 'Türkçe (Rowwad)')}${opt('en', S.translation, 'English (Saheeh Intl.)')}${opt('none', S.translation, t('Gösterme'))}</select>
    <label><input type="checkbox" data-s="translit" ${S.translit ? 'checked' : ''} style="width:auto"> ${t('Latin okunuşu göster')}</label><label>${t('Yazı boyutu')}: ${S.font}</label><input type="range" min="16" max="48" value="${S.font}" data-s="font" data-num="1"></div>
   <div class="card"><h3>${t('Gizlilik ve verilerim')}</h3><p>${t('Namaz takibi, zikir, yer imleri ve ayarlar yalnızca bu cihazda saklanır. Uygulamada reklam, hesap veya analiz aracı yoktur.')}</p>
    <button class="btn o w" data-a="export">${t('Verilerimi dışa aktar (JSON)')}</button><p></p><button class="btn o w" data-a="wipe" style="color:var(--err);border-color:var(--err)">${t('Tüm verilerimi sil')}</button><p><a href="gizlilik.html">${t('Gizlilik politikası')}</a></p></div></div>`;
@@ -605,9 +606,9 @@ routes.rehber = async (open = '') => {
 };
 routes.about = async () => {
   const ez = (await data('media/ezan.json')).ezan; let v = {}; try { v = await (await fetch('version.json', { cache: 'no-store' })).json(); } catch {}
-  return `${top(t('Hakkında ve lisanslar'))}<div class="view"><div class="card"><h3>NAMAZ VAKTİ: EZAN VE KIBLE</h3><p>Namaz Vakti: Ezan ve Kıble · ${esc(v.version || '__BUILD__')}<br>${t('Her vakitte, her yerde, huzurla.')}<br><b style="color:var(--gold)">© 2026 By-Hkn — Tüm hakları saklıdır.</b></p><p class="mut">${t('Reklamsız, hesap gerektirmeyen, verileri yalnızca telefonda saklayan namaz vakti uygulaması.')}</p></div>
+  return `${top(t('Hakkında ve lisanslar'))}<div class="view"><div class="card"><h3>NAMAZ VAKTİ: EZAN VE KIBLE</h3><p>Namaz Vakti: Ezan ve Kıble · ${esc(v.version || '__BUILD__')}<br>${t('Her vakitte, her yerde, huzurla.')}<br><b style="color:var(--gold)">© 2026 By-Hkn — Tüm hakları saklıdır.</b></p><p class="mut">${t('Reklamsız, hesap gerektirmeyen namaz vakti uygulaması. Kayıtlarınız tarayıcınızda saklanır.')}</p></div>
    <div class="card"><h3>${t('Veri kaynakları')}</h3><ul>${['Namaz vakitleri: cihaz üzerinde astronomik hesaplama (16 yöntem); isteğe bağlı AlAdhan API (api.aladhan.com).', "Kur'an metni: Kral Fahd Kur'an Basım Kompleksi Uthmani metni, quran-json 3.1.2 paketi (CC BY 4.0).",
-     'Türkçe meal: Diyanet İşleri Başkanlığı (tanzil.net); İngilizce: Saheeh International; Latin okunuş: tanzil.net.', "Kur'an sesleri: AlQuran Cloud CDN (cdn.islamic.network) ve mp3quran.net — kayıtların telif hakları sahiplerine aittir; ücretsiz dağıtım için yayımlanmıştır.",
+     'Türkçe meal: Rowwad Tercüme Merkezi; İngilizce: Saheeh International (Noor International Center). Latin okunuş: Arapça metinden bu uygulama için üretilmiştir.', "Kur'an sesleri: AlQuran Cloud CDN (cdn.islamic.network) ve mp3quran.net. Kayıtların telif hakları okuyuculara ve yayıncılarına aittir; hak sahibi isterse kayıt kaldırılır.",
      'Konum listesi: countries-states-cities-database (ODbL 1.0). Harita ve camiler: © OpenStreetMap katkıcıları (ODbL), Overpass API, Nominatim.', 'Altın/gümüş: gold-api.com; döviz: open.er-api.com.'].map(x => `<li>${t(x)}</li>`).join('')}</ul></div>
    <div class="card"><h3>${t('Ezan kayıtları ve lisansları')}</h3>${ez.map(e => `<p>• ${t(e.tr)} — ${esc(e.author)}, ${esc(e.license)}<br><a href="${e.source}" target="_blank" rel="noopener" style="font-size:12px;word-break:break-all">${esc(e.source)}</a></p>`).join('')}</div>
    <div class="card"><h3>${t('Dini içerik')}</h3><p class="mut">${t("Hadis ve dualar Kütüb-i Sitte'deki (Buhârî, Müslim, Ebû Dâvûd, Tirmizî, Nesâî, İbn Mâce) rivayetlerden, kaynak numarasıyla birlikte verilmiştir. Kur'an'dan alınan dualar doğrudan Kur'an metninden gösterilir. Esmâü'l-Hüsnâ: Tirmizî, Deavât 82.")}</p></div>

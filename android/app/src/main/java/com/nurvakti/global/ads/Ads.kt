@@ -40,6 +40,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Google AdMob: altta sabit banner + doğal geçişlerde (içerik ekranından çıkarken) geçiş reklamı.
  * Kurallar: ezan çalarken, Kur'an/ses çalarken, uygulamanın ilk 60 saniyesinde ve son geçiş reklamından
  * sonraki 3 dakika içinde geçiş reklamı gösterilmez; içerik ekranından her 3 çıkışta en fazla bir kez.
+ * Kur'an ekranlarında banner da geçiş reklamı da yoktur (Root.kt, QURAN_ROUTES).
  * Avrupa/İngiltere kullanıcılarına Google'ın onay (UMP) formu otomatik gösterilir.
  */
 object Ads {
@@ -75,12 +76,20 @@ object Ads {
         if (ci.canRequestAds()) initSdk(act)
     }
 
+    /** Onay formunun gösterilmediği ülkelerde (ör. Türkiye) açık rıza alınmadığı için yalnızca kişiselleştirilmemiş reklam istenir. */
+    fun request(ctx: Context): AdRequest {
+        val asked = UserMessagingPlatform.getConsentInformation(ctx).consentStatus == ConsentInformation.ConsentStatus.OBTAINED
+        val b = AdRequest.Builder()
+        if (!asked) b.addNetworkExtrasBundle(com.google.ads.mediation.admob.AdMobAdapter::class.java, android.os.Bundle().apply { putString("npa", "1") })
+        return b.build()
+    }
+
     fun showPrivacyOptions(act: Activity) = UserMessagingPlatform.showPrivacyOptionsForm(act) { err -> if (err != null) Log.w(TAG, "privacy form: ${err.message}") }
 
     private fun initSdk(act: Activity) {
         if (!sdkInit.compareAndSet(false, true)) return
         MobileAds.setRequestConfiguration(RequestConfiguration.Builder()
-            .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG).build())
+            .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build())
         val app = act.applicationContext
         Thread {
             MobileAds.initialize(app) {
@@ -95,7 +104,7 @@ object Ads {
         // Gerçek geçiş reklamı birimi verilmediyse yayın sürümünde Google test reklamı gösterme.
         if (!BuildConfig.DEBUG && BuildConfig.ADMOB_INTERSTITIAL.startsWith("ca-app-pub-3940256099942544")) return
         loading = true
-        InterstitialAd.load(ctx, BuildConfig.ADMOB_INTERSTITIAL, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
+        InterstitialAd.load(ctx, BuildConfig.ADMOB_INTERSTITIAL, Ads.request(ctx), object : InterstitialAdLoadCallback() {
             override fun onAdLoaded(ad: InterstitialAd) { loading = false; inter = ad; Log.i(TAG, "interstitial loaded") }
             override fun onAdFailedToLoad(e: LoadAdError) { loading = false; inter = null; Log.w(TAG, "interstitial failed code=${e.code} ${e.message}") }
         })
@@ -142,7 +151,7 @@ fun Context.findActivity(): Activity? { var c: Context? = this; while (c is Cont
                 override fun onAdLoaded() { Log.i("NurAds", "banner loaded") }
                 override fun onAdFailedToLoad(e: LoadAdError) { Log.w("NurAds", "banner failed code=${e.code} ${e.message}") }
             }
-            loadAd(AdRequest.Builder().build())
+            loadAd(Ads.request(ctx))
         }
     }
     DisposableEffect(view) { onDispose { view.destroy() } }

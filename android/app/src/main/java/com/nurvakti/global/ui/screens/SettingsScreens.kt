@@ -141,7 +141,7 @@ import kotlinx.serialization.json.JsonElement
                 Text(t("Hicri tarih Ümmü'l-Kurâ takvimiyle hesaplanır. Ülkenizdeki resmî ilanla 1-2 gün fark varsa buradan düzeltebilirsiniz. Türkiye'de dini günler Diyanet'in yayımladığı listeden gösterilir."), style = MaterialTheme.typography.bodySmall)
             }
             SectionCard(t("Kur'an")) {
-                Choice(t("Meal"), listOf("tr" to "Türkçe (Diyanet)", "en" to "English (Saheeh Intl.)", "none" to t("Gösterme")), s.translation) { v -> vm.update { it.copy(translation = v) } }
+                Choice(t("Meal"), listOf("tr" to "Türkçe (Rowwad)", "en" to "English (Saheeh Intl.)", "none" to t("Gösterme")), s.translation) { v -> vm.update { it.copy(translation = v) } }
                 SwitchRow(t("Latin okunuşu göster"), s.showTranslit) { v -> vm.update { it.copy(showTranslit = v) } }
                 Text("${t("Yazı boyutu")}: ${s.quranFont}")
                 Slider(s.quranFont.toFloat(), { v -> vm.update { it.copy(quranFont = v.toInt()) } }, valueRange = 16f..48f)

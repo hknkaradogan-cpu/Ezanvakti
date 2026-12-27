@@ -15,7 +15,7 @@ adb shell settings put system screen_off_timeout 1800000
 adb logcat -c
 start --es ci onboard; sleep 6
 start; shot 00_home 6
-for r in times quran "reader/1?a=1" yasin reciters qibla menu settings location ezan downloads dualar zikir esma ramazan takvim tracker zekat rehber about battery bookmarks player; do
+for r in times quran "reader/1?a=1" yasin namazsureleri namazsure/112 reciters qibla menu settings location ezan downloads dualar zikir esma ramazan takvim tracker zekat rehber about battery bookmarks player; do
   start --es open "$r"; shot "$(echo "$r" | tr '/?=' '___')"
 done
 for l in en ar; do start --es ci "lang:$l"; sleep 3; start; shot "lang_${l}_home"; start --es open quran; shot "lang_${l}_quran"; done
@@ -119,6 +119,9 @@ if [ -n "$PLAYAPK" ]; then
   wait $RP; adb pull /sdcard/fgs.mp4 $OUT/play-fgs-mediaPlayback.mp4 >/dev/null 2>&1 && log "  Ön plan hizmeti tanıtım videosu: play-fgs-mediaPlayback.mp4"
   adb shell input keyevent 127
 fi
+log ""; log "## Kur'an ekranlarında reklam olmamalı"
+start --es open quran; sleep 6; shot quran_noads 2
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -qi "Test Ad\|AdView\|android.webkit.WebView" && ko "Kur'an ekranında reklam görünüyor" || ok "Kur'an ekranında reklam yok"
 log ""; log "## Çökme kontrolü"
 adb logcat -d > $OUT/logcat.txt
 if grep -q "FATAL EXCEPTION" $OUT/logcat.txt && grep -A3 "FATAL EXCEPTION" $OUT/logcat.txt | grep -q "$PKG"; then ko "Uygulama çöktü (logcat'te FATAL EXCEPTION)"; grep -A25 "FATAL EXCEPTION" $OUT/logcat.txt | head -60 | sed 's/^/    /' >> $R

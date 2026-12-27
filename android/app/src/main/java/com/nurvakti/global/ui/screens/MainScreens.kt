@@ -83,7 +83,7 @@ val MODE_TR = mapOf(AlertMode.FULL to "Tam ezan", AlertMode.SHORT to "Kısa ezan
                             listOf("tr" to "Türkçe", "en" to "English", "ar" to "العربية").forEach { (c, n) -> FilterChip(selected = vm.settings.value?.lang == c, onClick = { vm.update { it.copy(lang = c) } }, label = { Text(n) }) }
                         }
                         Text(t("Konum izni"), style = MaterialTheme.typography.titleMedium)
-                        Text(t("Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için konumunuz kullanılır. Konumunuz yalnızca telefonunuzda işlenir; hiçbir sunucuya gönderilmez."))
+                        Text(t("Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için konumunuz kullanılır; hesap telefonunuzda yapılır. Yakındaki camiler, harita, şehir adını bulma ve isteğe bağlı çevrimiçi vakit özelliklerinde konumunuz ilgili hizmete (ör. OpenStreetMap, Google) gönderilir. Reklam için kullanılmaz. Ayrıntılar gizlilik politikasındadır."))
                         Button({ locPerm.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }, Modifier.fillMaxWidth().height(52.dp)) { Text(t("Konumumu kullan")) }
                         OutlinedButton({ step = 1 }, Modifier.fillMaxWidth().height(52.dp)) { Text(t("Şehri elle seçeceğim")) }
                     }
@@ -169,7 +169,7 @@ val MODE_TR = mapOf(AlertMode.FULL to "Tam ezan", AlertMode.SHORT to "Kısa ezan
         item {
             val a = vm.content.ayetOfDay()
             SectionCard(t("Günün ayeti"), onClick = { go("reader/${a.s}?a=${a.a}") }) {
-                ArabicText(a.ar, 22); Spacer(Modifier.height(6.dp)); Text(if (lg == "tr") a.tr else a.en); SourceLine("${a.name} ${a.ref}")
+                ArabicText(a.ar, 22); Spacer(Modifier.height(6.dp)); Text(if (lg == "tr") a.tr else a.en); SourceLine("${a.name} ${a.ref} · QuranEnc.com")
             }
         }
         item { val h = vm.content.hadisOfDay(); SectionCard(t("Günün hadisi")) { Text(if (lg == "tr") h.tr else h.en); SourceLine(h.src) } }

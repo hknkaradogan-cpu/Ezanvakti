@@ -30,6 +30,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** QuranEnc şartı: meal gösterilen yerde yayıncı, kaynak ve sürüm numarası yazılır. */
+fun mealSource(vm: AppVm, ed: String? = null): String = (if (ed == null) listOf("tr", "en") else listOf(ed)).mapNotNull { k ->
+    vm.content.mealInfo[k]?.let { (if (k == "tr") "Türkçe meal: Rowwad Translation Center" else "English: Saheeh International, Noor International Center") + " · QuranEnc.com · v${it.version}" } }.joinToString("\n")
+
 // ---------------------------------------------------------------- SURE LİSTESİ + ARAMA
 @Composable fun QuranList(vm: AppVm, go: (String) -> Unit) {
     val s = vm.settings.collectAsState().value ?: return
@@ -82,7 +86,7 @@ import kotlinx.coroutines.withContext
                     Text(su.ar, fontSize = 22.sp)
                 }
             }
-            item { SourceLine(t("Arapça metin: Kral Fahd Kur'an Basım Kompleksi Uthmani metni (QuranEnc). Türkçe meal: Diyanet İşleri Başkanlığı (tanzil.net). İngilizce: Saheeh International.")) }
+            item { SourceLine(t("Arapça metin: Kral Fahd Kur'an Basım Kompleksi Uthmani metni (QuranEnc). Türkçe meal: Rowwad Tercüme Merkezi. İngilizce: Saheeh International (Noor International Center).") + "\n" + mealSource(vm)) }
         }
     }
 }
@@ -169,7 +173,8 @@ import kotlinx.coroutines.withContext
                     Text(su.ar, fontSize = 30.sp); Text("${su.tr} · ${su.ayahs} ${t("ayet")}", style = MaterialTheme.typography.titleMedium)
                     if (surah != 1 && surah != 9) Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (liveAyah == 0) MaterialTheme.colorScheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent).padding(horizontal = 8.dp)) {
                         ArabicText("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", s.quranFont, Modifier.padding(top = 8.dp)) }
-                    if (focus) Text(t("Okunuş: Latin harfli transliterasyon (tanzil.net). Meal: Diyanet İşleri Başkanlığı."), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    if (tr != null) Text(mealSource(vm, trEd), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    if (tl != null) Text(t("Okunuş yardımcıdır, Arapça metinden otomatik üretilmiştir; doğru okuma için Arapça metni ve hafızı esas alın."), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                 }
             }
             itemsIndexed(ar) { i, txt ->
@@ -258,7 +263,7 @@ fun namazReciter(vm: AppVm, chosen: com.nurvakti.global.data.Reciter) =
                     }
                 }
             }
-            item { SourceLine(t("Arapça metin: Kral Fahd Kur'an Basım Kompleksi Uthmani metni (QuranEnc). Okunuş: tanzil.net. Türkçe meal: Diyanet İşleri Başkanlığı. Ayet ayet ses: AlQuran Cloud CDN (cdn.islamic.network).")) }
+            item { SourceLine(t("Arapça metin: Kral Fahd Kur'an Basım Kompleksi Uthmani metni (QuranEnc). Türkçe meal: Rowwad Tercüme Merkezi. İngilizce: Saheeh International (Noor International Center).") + "\n" + mealSource(vm) + "\n" + t("Okunuş yardımcıdır, Arapça metinden otomatik üretilmiştir; doğru okuma için Arapça metni ve hafızı esas alın.") + "\n" + t("Ayet ayet ses: AlQuran Cloud CDN (cdn.islamic.network).")) }
         }
     }
 }

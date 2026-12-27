@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Kaynak veri dosyalarından uygulamanın kullandığı sıkıştırılmış JSON dosyalarını üretir.
 Kaynaklar:
-  - quran-json 3.1.2 (npm, CC-BY-4.0): Uthmani metin (King Fahd Complex / QuranEnc), Diyanet meali (tanzil tr.diyanet),
-    Saheeh International (en), Latin transliterasyon (tanzil en.transliteration)
+  - quran-json 3.1.2 (npm, CC-BY-4.0): Uthmani metin (King Fahd Complex / QuranEnc), sure adları.
+    Mealler buradan ALINMAZ: tools/fetch_meal.py (QuranEnc). Latin okunuş: tools/build_okunus.py (kendi üretimimiz).
   - countries-states-cities-database (dr5hn, ODbL-1.0) – country-state-city 3.2.1 npm paketi içindeki veri
 Kullanım: python3 tools/prepare_data.py <quran-json/package/dist> <country-state-city/package/lib/assets>
 """
@@ -17,14 +17,9 @@ strip = lambda s: re.sub(r'<[^>]+>', '', s).strip()
 
 ar = json.load(open(f'{qdir}/quran.json', encoding='utf-8'))
 tr = json.load(open(f'{qdir}/quran_tr.json', encoding='utf-8'))
-en = json.load(open(f'{qdir}/quran_en.json', encoding='utf-8'))
-tl = json.load(open(f'{qdir}/quran_transliteration.json', encoding='utf-8'))
 chen = json.load(open(f'{qdir}/chapters/en/index.json', encoding='utf-8'))
 assert len(ar) == 114 and sum(len(s['verses']) for s in ar) == 6236
 dump('quran/ar.json', [[v['text'] for v in s['verses']] for s in ar])
-dump('quran/tr.json', [[strip(v['translation']) for v in s['verses']] for s in tr])
-dump('quran/en.json', [[strip(v['translation']) for v in s['verses']] for s in en])
-dump('quran/translit.json', [[strip(v['transliteration']) for v in s['verses']] for s in tl])
 surahs = []
 for s, t, e in zip(ar, tr, chen):
     surahs.append({'n': s['id'], 'ar': s['name'], 'tl': s['transliteration'], 'tr': t['translation'], 'en': e['translation'],

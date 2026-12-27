@@ -32,7 +32,7 @@ Namaz Vakti: Ezan ve Kıble, Türkiye'de ve dünyanın her yerinde namaz vakitle
 • Vakitten 5/10/15/30 dk önce hatırlatma; ekran kapalıyken ve telefon yeniden başladıktan sonra da çalışır
 
 **Kur'an-ı Kerim ve Yasin**
-• 114 surenin tamamı: Arapça (Uthmani), Türkçe meal (Diyanet), İngilizce meal, Latin okunuş
+• 114 surenin tamamı: Arapça (Uthmani), Türkçe meal (Rowwad, QuranEnc.com), İngilizce meal, Latin okunuş
 • Birden fazla hafız (Mişari el-Afasi, Husari, Minşavi, Abdülbasit, Sudeys, Şüreym…); ekran kapalıyken ve arka planda dinleme, bildirimden ve Bluetooth'tan kontrol
 • Büyük "Yasin Suresi Dinle" düğmesi; sure ve ayet arama, yer imi, favori, kaldığın yerden devam
 • İndirme merkezi: sureleri ve ezanları indirip internetsiz dinleyin

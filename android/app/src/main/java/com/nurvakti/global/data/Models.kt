@@ -28,6 +28,7 @@ import kotlinx.serialization.Serializable
     fun ayahAudio(global: Int) = ayahUrl.replace("{g}", global.toString())
     val complete get() = surahs.size == 114
 }
+@Serializable data class MealInfo(val key: String, val title: String = "", val version: String = "")
 @Serializable data class ReciterFile(val generated: String = "", val reciters: List<Reciter>)
 @Serializable data class EzanItem(
     val id: String, val tr: String, val en: String, val file: String, val bundled: Boolean,

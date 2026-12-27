@@ -40,7 +40,9 @@ private data class Tab(val route: String, val label: String, val icon: androidx.
 private val TABS = listOf(Tab("home", "Ana sayfa", Icons.Filled.Home), Tab("times", "Vakitler", Icons.Filled.AccessTime),
     Tab("quran", "Kur'an", Icons.AutoMirrored.Filled.MenuBook), Tab("qibla", "Kıble", Icons.Filled.Explore), Tab("menu", "Menü", Icons.Filled.GridView))
 
-private val CONTENT_ROUTES = listOf("reader", "yasin", "namazsure", "dualar", "zikir", "esma", "rehber", "takvim", "ramazan", "zekat", "camiler", "bookmarks", "tracker", "reciters")
+/** Meal ve Kur'an gösterilen ya da dinlenen ekranlar: hiç reklam gösterilmez (saygı + QuranEnc şartı). */
+private val QURAN_ROUTES = listOf("quran", "reader", "yasin", "namazsure", "reciters", "player", "bookmarks")
+private val CONTENT_ROUTES = listOf("dualar", "zikir", "esma", "rehber", "takvim", "ramazan", "zekat", "camiler", "tracker")
 
 @Composable fun NurRoot(vm: AppVm, openTarget: String?) {
     val s by vm.settings.collectAsState()
@@ -71,13 +73,13 @@ private val CONTENT_ROUTES = listOf("reader", "yasin", "namazsure", "dualar", "z
     val prevRoute = remember { arrayOf<String?>(null) }
     LaunchedEffect(route) {
         val p = prevRoute[0]; prevRoute[0] = route
-        if (p != null && route != p && CONTENT_ROUTES.any { p.startsWith(it) }) act?.let { com.nurvakti.global.ads.Ads.onContentExit(it) }
+        if (p != null && route != p && CONTENT_ROUTES.any { p.startsWith(it) } && QURAN_ROUTES.none { route?.startsWith(it) == true }) act?.let { com.nurvakti.global.ads.Ads.onContentExit(it) }
     }
     Scaffold(
         snackbarHost = { SnackbarHost(snack) },
         bottomBar = {
             androidx.compose.foundation.layout.Column {
-                com.nurvakti.global.ads.AdBanner()
+                if (route != null && QURAN_ROUTES.none { route.startsWith(it) }) com.nurvakti.global.ads.AdBanner()
                 if (TABS.any { it.route == route }) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     TABS.forEach { tab ->
                         NavigationBarItem(selected = route == tab.route, onClick = { nav.navigate(tab.route) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } },

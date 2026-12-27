@@ -471,13 +471,13 @@ private fun fetchMetal(cur: String): Triple<Double, Double, String> {
                 Text("Namaz Vakti: Ezan ve Kıble · ${com.nurvakti.global.BuildConfig.VERSION_NAME}"); Text(t("Her vakitte, her yerde, huzurla."))
                 Text("© 2026 By-Hkn — Tüm hakları saklıdır.", fontWeight = FontWeight.Bold, color = Brand.Gold)
                 Button({ vm.checkUpdate(manual = true) }, Modifier.fillMaxWidth()) { Icon(Icons.Filled.SystemUpdate, null); Spacer(Modifier.width(8.dp)); Text(t("Güncellemeleri denetle")) }
-                Text(t("Ücretsiz, hesap gerektirmeyen, verileri yalnızca telefonda saklayan namaz vakti uygulaması."), style = MaterialTheme.typography.bodySmall)
+                Text(t("Ücretsiz, hesap gerektirmeyen namaz vakti uygulaması. Kayıtlarınız telefonunuzda saklanır."), style = MaterialTheme.typography.bodySmall)
             }
             SectionCard(t("Veri kaynakları")) {
                 Text("• " + t("Namaz vakitleri: cihaz üzerinde astronomik hesaplama (16 yöntem); isteğe bağlı AlAdhan API (api.aladhan.com)."))
                 Text("• " + t("Kur'an metni: Kral Fahd Kur'an Basım Kompleksi Uthmani metni, quran-json 3.1.2 paketi (CC BY 4.0)."))
-                Text("• " + t("Türkçe meal: Diyanet İşleri Başkanlığı (tanzil.net); İngilizce: Saheeh International; Latin okunuş: tanzil.net."))
-                Text("• " + t("Kur'an sesleri: AlQuran Cloud CDN (cdn.islamic.network) ve mp3quran.net — kayıtların telif hakları sahiplerine aittir; ücretsiz dağıtım için yayımlanmıştır."))
+                Text("• " + t("Türkçe meal: Rowwad Tercüme Merkezi; İngilizce: Saheeh International (Noor International Center). Latin okunuş: Arapça metinden bu uygulama için üretilmiştir.") + "\n" + mealSource(vm))
+                Text("• " + t("Kur'an sesleri: AlQuran Cloud CDN (cdn.islamic.network) ve mp3quran.net. Kayıtların telif hakları okuyuculara ve yayıncılarına aittir; hak sahibi isterse kayıt kaldırılır."))
                 Text("• " + t("Konum listesi: countries-states-cities-database (ODbL 1.0). Harita ve camiler: © OpenStreetMap katkıcıları (ODbL), Overpass API, Nominatim."))
                 Text("• " + t("Altın/gümüş: gold-api.com; döviz: open.er-api.com."))
             }
@@ -486,6 +486,10 @@ private fun fetchMetal(cur: String): Triple<Double, Double, String> {
             }
             SectionCard(t("Dini içerik")) {
                 Text(t("Hadis ve dualar Kütüb-i Sitte'deki (Buhârî, Müslim, Ebû Dâvûd, Tirmizî, Nesâî, İbn Mâce) rivayetlerden, kaynak numarasıyla birlikte verilmiştir. Kur'an'dan alınan dualar doğrudan Kur'an metninden gösterilir. Esmâü'l-Hüsnâ: Tirmizî, Deavât 82."), style = MaterialTheme.typography.bodySmall)
+            }
+            SectionCard(t("Geliştirici ve iletişim")) {
+                Text("By-Hkn"); Text("hknkaradogan@gmail.com")
+                Text(t("Gizlilik, telif veya içerik hatası bildirimleri için bu adrese yazabilirsiniz."), style = MaterialTheme.typography.bodySmall)
             }
             SectionCard(t("Açık kaynak yazılım")) { Text("Jetpack Compose, Media3 ExoPlayer, Room, WorkManager, DataStore, Kotlinx Serialization (Apache 2.0) · Leaflet (BSD-2)", style = MaterialTheme.typography.bodySmall) }
         }

@@ -1,9 +1,6 @@
 name: Meali QuranEnc'ten güncelle
 on:
   workflow_dispatch:
-  push:
-    branches: [yayin-duzeltmeleri]
-    paths: [tools/fetch_meal.py]
 permissions: { contents: write }
 jobs:
   meal:
