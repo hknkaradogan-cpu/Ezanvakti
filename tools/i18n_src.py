@@ -177,4 +177,5 @@ T = {
 "Arapça metin: Kral Fahd Kur'an Basım Kompleksi Uthmani metni (QuranEnc). Okunuş: tanzil.net. Türkçe meal: Diyanet İşleri Başkanlığı. Ayet ayet ses: AlQuran Cloud CDN (cdn.islamic.network).": ("Arabic text: King Fahd Complex Uthmani text (QuranEnc). Transliteration: tanzil.net. Turkish translation: Presidency of Religious Affairs (Diyanet). Verse-by-verse audio: AlQuran Cloud CDN (cdn.islamic.network).", "النص العربي: الرسم العثماني من مجمع الملك فهد (QuranEnc). النطق: tanzil.net. الترجمة التركية: رئاسة الشؤون الدينية. التلاوة آية بآية: AlQuran Cloud CDN (cdn.islamic.network)."),
 "Seçtiğiniz hafızın ayet ayet kaydı yok; altyazı için bu hafız çalınıyor": ("Your chosen reciter has no verse-by-verse audio; this reciter is played for subtitles", "لا توجد تلاوة آية بآية للقارئ المختار؛ يُشغَّل هذا القارئ لعرض الترجمة المرافقة"),
 "altyazısız": ("no subtitles", "بدون ترجمة مرافقة"),
+"Bu uygulama Google Play'den kuruldu; güncellemeler Google Play üzerinden gelir": ("This app was installed from Google Play; updates come through Google Play", "ثُبّت هذا التطبيق من Google Play؛ تصل التحديثات عبر Google Play"),
 }

@@ -127,7 +127,7 @@ class AppVm(app: Application) : AndroidViewModel(app) {
     fun checkUpdate(manual: Boolean = false) = viewModelScope.launch {
         val u = com.nurvakti.global.update.Updater.check(ctx)
         update.value = u
-        if (manual && u == null) toast("Uygulama güncel")
+        if (manual && u == null) toast(if (com.nurvakti.global.update.Updater.fromPlay(ctx)) "Bu uygulama Google Play'den kuruldu; güncellemeler Google Play üzerinden gelir" else "Uygulama güncel")
     }
     fun startUpdate() = viewModelScope.launch {
         updateProgress.value = 0
