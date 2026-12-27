@@ -1,0 +1,16 @@
+name: Meali QuranEnc'ten güncelle
+on:
+  workflow_dispatch:
+  push:
+    branches: [yayin-duzeltmeleri]
+    paths: [tools/fetch_meal.py]
+permissions: { contents: write }
+jobs:
+  meal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch_meal.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/quran && (git diff --cached --quiet || (git commit -qm "Meal: QuranEnc güncel sürüm [skip ci]" && git push))
