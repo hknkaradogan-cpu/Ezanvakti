@@ -10,3 +10,5 @@ test-results/
 node_modules/
 *.jks
 !android/app/debug.keystore
+
+__pycache__/

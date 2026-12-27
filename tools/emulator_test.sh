@@ -119,6 +119,13 @@ if [ -n "$PLAYAPK" ]; then
   wait $RP; adb pull /sdcard/fgs.mp4 $OUT/play-fgs-mediaPlayback.mp4 >/dev/null 2>&1 && log "  Ön plan hizmeti tanıtım videosu: play-fgs-mediaPlayback.mp4"
   adb shell input keyevent 127
 fi
+log ""; log "## Namaz sureleri: ayet ayet ses ve altyazı"
+start --es open namazsure/112; sleep 5; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+xy=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -m1 'content-desc="Dinle"' | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+[ -n "$xy" ] && adb shell input tap $xy; sleep 9; shot namazsure_playing 1
+adb shell dumpsys media_session | tr -d '\r' | grep -A25 "package=$PKG" | grep -m2 -E "state=PlaybackState|description=" | cut -c1-160 | sed 's/^/    /' >> $R
+adb shell dumpsys media_session | tr -d '\r' | grep -A25 "package=$PKG" | grep -q "hl" && ok "İhlâs suresi ayet ayet çalıyor (namazsure_playing.png)" || ko "Namaz suresi çalınamadı"
+adb shell input keyevent 127; sleep 1
 log ""; log "## Kur'an ekranlarında reklam olmamalı"
 start --es open quran; sleep 6; shot quran_noads 2
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -qi "Test Ad\|AdView\|android.webkit.WebView" && ko "Kur'an ekranında reklam görünüyor" || ok "Kur'an ekranında reklam yok"

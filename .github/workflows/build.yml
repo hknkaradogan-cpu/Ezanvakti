@@ -162,9 +162,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash tools/emulator_test.sh
       - name: Sonuçları ci-results dalına yaz
-        if: always() && github.ref == 'refs/heads/main'
+        if: always()
+        env: { HEDEF: "${{ github.ref == 'refs/heads/main' && 'ci-results' || 'ci-results-dal' }}" }
         run: |
-          cd ci-out && git init -q && git checkout -q -b ci-results
+          cd ci-out && git init -q && git checkout -q -b $HEDEF
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add -A && git commit -qm "Emülatör testi ${{ github.run_number }}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-results
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" $HEDEF
