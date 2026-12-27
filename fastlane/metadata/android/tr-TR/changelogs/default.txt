@@ -1,3 +1,4 @@
-• Hadis bildirimi ve namaz sonrası "kıldın mı?" hatırlatması
-• Varsayılan hafız: Abdurrahman es-Südeys
-• Uygulama içi güncelleme
+• Namaz sureleri: kısadan uzuna, sesli ve altyazılı
+• Yeni Türkçe meal (Rowwad, QuranEnc.com) ve Türkçe okunuş
+• Kur'an ekranlarında reklam yok
+• Gizlilik ve konum açıklamaları güncellendi

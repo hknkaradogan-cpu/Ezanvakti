@@ -1,3 +1,4 @@
-• Hadith notifications and "did you pray?" reminder
-• Default reciter: Abdurrahman As-Sudais
-• In-app updates
+• Prayer surahs: shortest to longest, with audio and subtitles
+• New Turkish translation (Rowwad, QuranEnc.com) and transliteration
+• No ads on Quran screens
+• Clearer privacy and location information

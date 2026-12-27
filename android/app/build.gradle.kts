@@ -56,6 +56,10 @@ android {
             }
         }
     }
+    productFlavors {
+        getByName("github") { signingConfig = signingConfigs.getByName("debug") }
+        getByName("play") { signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug") }
+    }
     buildTypes {
         release {
             manifestPlaceholders["admobAppId"] = admob("ADMOB_APP_ID", testApp)
@@ -64,7 +68,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // İmza sürüm türüne göre: github = sabit anahtar (eski kurulumlar güncellenebilsin), play = gizli yükleme anahtarı. Aşağıda atanır.
         }
         debug {
             versionNameSuffix = "-test"
