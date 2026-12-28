@@ -58,9 +58,6 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
-          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
-          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
         working-directory: android
         run: gradle --no-daemon testGithubDebugUnitTest assembleGithubRelease assembleGithubDebug assemblePlayDebug bundlePlayRelease
 
@@ -82,6 +79,12 @@ jobs:
             keytool -printcert -jarfile out/NamazVakti-${VERSION_NAME}-playstore.aab | grep -E "Owner|SHA1:"
           else echo "::warning::SIGNING_* gizli değerleri yok: Play paketi (.aab) yayınlanmadı"; fi
           ls -la out
+          # Reklamsız olduğunun kanıtı: yayın APK'sında reklam SDK'sı, izni veya kimliği bulunmamalı
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml out/NamazVakti.apk > /tmp/manifest.txt
+          if grep -qE "AD_ID|gms\.ads|ADSERVICES" /tmp/manifest.txt; then echo "::error::Manifestte reklam kalıntısı var"; exit 1; fi
+          if unzip -p out/NamazVakti.apk 'classes*.dex' | grep -aqE "ca-app-pub-|googleads"; then echo "::error::Kodda reklam kalıntısı var"; exit 1; fi
+          echo "REKLAM DENETIMI TAMAM: SDK, izin ve kimlik yok"
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs out/NamazVakti-${VERSION_NAME}.apk | head -3
 
       - uses: actions/upload-artifact@v4

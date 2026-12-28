@@ -83,7 +83,7 @@ val MODE_TR = mapOf(AlertMode.FULL to "Tam ezan", AlertMode.SHORT to "Kısa ezan
                             listOf("tr" to "Türkçe", "en" to "English", "ar" to "العربية").forEach { (c, n) -> FilterChip(selected = vm.settings.value?.lang == c, onClick = { vm.update { it.copy(lang = c) } }, label = { Text(n) }) }
                         }
                         Text(t("Konum izni"), style = MaterialTheme.typography.titleMedium)
-                        Text(t("Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için konumunuz kullanılır; hesap telefonunuzda yapılır. Yakındaki camiler, harita, şehir adını bulma ve isteğe bağlı çevrimiçi vakit özelliklerinde konumunuz ilgili hizmete (ör. OpenStreetMap, Google) gönderilir. Reklam için kullanılmaz. Ayrıntılar gizlilik politikasındadır."))
+                        Text(t("Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için konumunuz kullanılır; hesap telefonunuzda yapılır. Yakındaki camiler, harita, şehir adını bulma ve isteğe bağlı çevrimiçi vakit özelliklerinde konumunuz ilgili hizmete (ör. OpenStreetMap, Google) gönderilir. Ayrıntılar gizlilik politikasındadır."))
                         Button({ locPerm.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }, Modifier.fillMaxWidth().height(52.dp)) { Text(t("Konumumu kullan")) }
                         OutlinedButton({ step = 1 }, Modifier.fillMaxWidth().height(52.dp)) { Text(t("Şehri elle seçeceğim")) }
                     }

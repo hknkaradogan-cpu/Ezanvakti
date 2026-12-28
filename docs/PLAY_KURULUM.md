@@ -40,27 +40,17 @@ Play Console → **Uygulama oluştur**
 
 > Google, yeni uygulamanın **ilk paketinin Play Console'dan elle** yüklenmesini ister: GitHub Releases'tan `…-playstore.aab` dosyasını indir → Play Console → Test → Dahili test → Yeni sürüm → yükle. Sonraki tüm sürümleri iş akışı yükler.
 
-## AdMob (reklam) kurulumu
-1. admob.google.com → Google hesabınla giriş → ülke, saat dilimi, para birimi (TRY) → hesabı oluştur. Ödeme için AdMob → **Ödemeler**'de adres, vergi bilgisi ve banka (IBAN) gir; 100 $ (veya karşılığı) birikince ayda bir ödenir.
-2. **Uygulamalar → Uygulama ekle** → Android → "Uygulama Google Play'de yayınlandı mı?" → henüz değilse **Hayır** → ad: `Namaz Vakti`.
-3. Uygulamanın içinde **Reklam birimleri → Reklam birimi ekle**: önce **Banner** (ad: `alt-banner`), sonra **Geçiş reklamı / Interstitial** (ad: `gecis`).
-4. Üç kimliği (Uygulama kimliği `ca-app-pub-…~…`, banner ve geçiş birimi `ca-app-pub-…/…`) Claude'a ver ya da `android/admob.properties` dosyasına yaz. Test APK'sı her zaman Google test reklamı gösterir; gerçek reklamlar yalnızca `NamazVakti.apk`'da çıkar.
-5. Dini uygulamaya uygun olmayan reklamları kapat: AdMob → **Engelleme denetimleri → Hassas kategoriler**: Kumar ve bahis, Alkol, Arkadaşlık/flört, Cinsellik ve çıplaklık, Astroloji ve ezoterizm, Kozmetik prosedürler, Uyuşturucu-sigara → **Engelle**. **Genel kategoriler**den istemediklerini de engelleyebilirsin.
-6. Uygulama Play'de yayınlanınca AdMob'da uygulamayı mağaza girişine bağla ve **app-ads.txt** dosyasını Play'deki "web sitesi" adresinin kök dizinine koy (Claude hazırlar).
-
-> Kendi reklamına asla tıklama ve çevrendekilere tıklatma: AdMob bunu "geçersiz trafik" sayar ve hesabı kalıcı kapatır. Denemek için test APK'sını kullan.
-
 ## 5. Formlar (Uygulama içeriği bölümü) — hazır cevaplar
 | Form | Cevap |
 |---|---|
 | Gizlilik politikası | https://hknkaradogan-cpu.github.io/Ezanvakti/privacy-policy.html |
 | Uygulama erişimi | Tüm işlevler özel erişim olmadan kullanılabilir |
-| Reklamlar | **Evet**, uygulama reklam içeriyor (Google AdMob: banner + geçiş reklamı) |
-| Reklam kimliği (Advertising ID) | **Evet**, kullanılıyor · Amaç: **Reklam veya pazarlama** |
+| Reklamlar | **Hayır**, uygulama reklam içermiyor |
+| Reklam kimliği (Advertising ID) | **Hayır**, kullanılmıyor |
 | İçerik derecelendirmesi | Kategori: "Referans, Haber veya Eğitim" → şiddet / cinsellik / küfür / uyuşturucu / kumar: **Hayır**; kullanıcılar etkileşim kuramaz, içerik paylaşamaz: **Hayır**; konum paylaşımı başkalarıyla: **Hayır** → Sonuç: PEGI 3 / Herkes |
 | Hedef kitle | 13 yaş ve üzeri (13-15, 16-17, 18+) · Çocuklara yönelik değil |
 | Haber uygulaması | Hayır |
-| Veri güvenliği | Google AdMob/UMP SDK nedeniyle Google tarafından **işlenebilen/toplanabilen ve paylaşılabilen** veriler: *Cihaz veya diğer kimlikler* (reklam kimliği), *Uygulama etkinliği → Uygulama etkileşimleri*, *Uygulama bilgileri ve performansı → Kilitlenme günlükleri, Tanılama*, *Konum → Yaklaşık konum* (IP üzerinden). Amaç: **Reklam veya pazarlama**, Analiz, Sahtekârlık önleme. İşleme zorunlu değil mi? → Reklam kimliği için "Kullanıcılar bu veri toplamayı seçebilir/değiştirebilir" (onay formu). Uygulamanın kendi kayıtları (namaz takibi, zikir, kayıtlı konumlar) cihazda saklanır ve geliştirici sunucusuna gönderilmez. İsteğe bağlı çevrimiçi özelliklerde koordinat/arama metni ilgili hizmete gider. Veriler aktarımda şifrelenir: Evet. Kullanıcı veri silme isteyebilir: Evet (uygulama içinden). |
+| Veri güvenliği | Reklam ve analiz yok. Kullanıcının başlattığı çevrimiçi özelliklerde (yakındaki camiler, harita, şehir arama) koordinat veya arama metni ilgili hizmete gider: *Konum* beyanını buna göre, amaç **Uygulama işlevi**, isteğe bağlı olarak doldurun. Aktarımda şifrelenir: Evet. Kullanıcı verisini uygulama içinden silebilir. |
 | Devlet uygulaması / Finansal / Sağlık | Hayır |
 | Kesin alarm (Alarmlar ve hatırlatıcılar) | Uygulamanın temel işlevi: kullanıcının seçtiği namaz vaktinde ezan alarmı çalmak |
 | Ön plan hizmeti | `mediaPlayback`: ezanın ve Kur'an'ın ekran kapalıyken çalınması · `dataSync`: kullanıcının başlattığı ses indirmeleri. Kısa ekran videosu istenirse: ezan bildirimini ve Kur'an oynatıcı bildirimini gösteren 20-30 sn'lik kayıt |

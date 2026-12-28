@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Türkçe ve İngilizce meali QuranEnc.com'dan alır (Rowwad Tercüme Merkezi, Saheeh International).
 QuranEnc şartları: metin değiştirilmez, yayıncı + kaynak + sürüm numarası gösterilir, güncel sürüm kullanılır,
-meal gösterilirken uygunsuz reklam bulunmaz (uygulama Kur'an ekranlarında hiç reklam göstermez).
+meal gösterilirken uygunsuz reklam bulunmaz (uygulamada hiç reklam yoktur).
 Dipnotlar silinmez; ayetin altına ayrı satırda eklenir. Kullanım: python3 tools/fetch_meal.py"""
 import json, os, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor

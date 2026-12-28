@@ -89,14 +89,6 @@ start --es ci clearnotif; sleep 1; start --es ci hadis; sleep 2; adb shell input
 vis=$(adb shell dumpsys notification --noredact | tr -d '\r' | grep -A40 "pkg=$PKG" | grep -m1 -oE "vis=(PUBLIC|PRIVATE|SECRET)")
 [ "$vis" = "vis=PUBLIC" ] && ok "Hadis bildirimi kilit ekranında tam içerikle gösteriliyor ($vis)" || ko "Kilit ekranı görünürlüğü: $vis"
 adb shell input keyevent 82; sleep 1
-log ""; log "## Reklamlar (Google AdMob test reklamları)"
-start --es ci ads; sleep 2; start; sleep 20; shot ads_banner 1
-adl=$(adb logcat -d -s NurAds | tr -d '\r'); echo "$adl" | tail -5 | sed 's/^/    /' >> $R
-echo "$adl" | grep -q "banner loaded" && ok "Altta banner reklam yüklendi ve gösteriliyor (ads_banner.png)" || { echo "$adl" | grep -q "banner failed code=3" && log "- ⚠️ Banner: Google reklam doldurmadı (no fill)" || ko "Banner reklam yüklenemedi"; }
-start --es ci adshow; sleep 20; shot ads_interstitial 1
-adl=$(adb logcat -d -s NurAds | tr -d '\r')
-echo "$adl" | grep -q "interstitial shown" && ok "Geçiş reklamı tam ekran gösterildi (ads_interstitial.png)" || { echo "$adl" | grep -q "interstitial failed code=3" && log "- ⚠️ Geçiş reklamı: Google reklam doldurmadı (no fill)" || ko "Geçiş reklamı gösterilemedi"; }
-adb shell input keyevent 4; sleep 2
 log ""; log "## Google Play sürümü (play flavor)"
 if [ -n "$PLAYAPK" ]; then
   adb uninstall $PKG >/dev/null 2>&1; adb install "$PLAYAPK" && ok "Play sürümü kuruldu" || ko "Play sürümü kurulamadı"
@@ -126,9 +118,8 @@ xy=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -m1 'content-desc="Dinle"'
 adb shell dumpsys media_session | tr -d '\r' | grep -A25 "package=$PKG" | grep -m2 -E "state=PlaybackState|description=" | cut -c1-160 | sed 's/^/    /' >> $R
 adb shell dumpsys media_session | tr -d '\r' | grep -A25 "package=$PKG" | grep -q "hl" && ok "İhlâs suresi ayet ayet çalıyor (namazsure_playing.png)" || ko "Namaz suresi çalınamadı"
 adb shell input keyevent 127; sleep 1
-log ""; log "## Kur'an ekranlarında reklam olmamalı"
-start --es open quran; sleep 6; shot quran_noads 2
-adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -qi "Test Ad\|AdView\|android.webkit.WebView" && ko "Kur'an ekranında reklam görünüyor" || ok "Kur'an ekranında reklam yok"
+log ""; log "## Uygulamada reklam olmamalı"
+adb shell dumpsys package $PKG | tr -d '\r' | grep -qE "gms.permission.AD_ID|ACCESS_ADSERVICES" && ko "Reklam izni kalmış" || ok "Reklam kimliği izni ve reklam SDK izinleri yok"
 log ""; log "## Çökme kontrolü"
 adb logcat -d > $OUT/logcat.txt
 if grep -q "FATAL EXCEPTION" $OUT/logcat.txt && grep -A3 "FATAL EXCEPTION" $OUT/logcat.txt | grep -q "$PKG"; then ko "Uygulama çöktü (logcat'te FATAL EXCEPTION)"; grep -A25 "FATAL EXCEPTION" $OUT/logcat.txt | head -60 | sed 's/^/    /' >> $R
@@ -140,7 +131,6 @@ log ""; log "**Sonuç: $pass başarılı, $fail başarısız**"
 S=$OUT/store_raw; mkdir -p $S
 sshot() { sleep "${2:-5}"; adb exec-out screencap -p > "$S/$1.png"; }
 adb shell cmd statusbar collapse; adb shell input keyevent 127
-start --es ci noads; sleep 2
 adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS; adb shell dumpsys deviceidle whitelist +$PKG >/dev/null
 adb emu sensor set acceleration 0:0.2:9.8 >/dev/null 2>&1; adb emu sensor set magnetic-field 22:5:-40 >/dev/null 2>&1
 start --es ci lang:tr; sleep 2; start --es ci theme:LIGHT; sleep 2; start --es ci "place:41.0082,28.9784,TR,x,İstanbul"; sleep 3

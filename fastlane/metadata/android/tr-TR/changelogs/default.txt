@@ -1,4 +1,4 @@
 • Namaz sureleri: kısadan uzuna, sesli ve altyazılı
 • Yeni Türkçe meal (Rowwad, QuranEnc.com) ve Türkçe okunuş
-• Kur'an ekranlarında reklam yok
+• Uygulama artık tamamen reklamsız
 • Gizlilik ve konum açıklamaları güncellendi

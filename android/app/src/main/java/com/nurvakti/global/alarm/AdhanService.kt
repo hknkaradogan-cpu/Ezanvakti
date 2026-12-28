@@ -28,7 +28,7 @@ class AdhanService : Service() {
 
     companion object {
         const val STOP = "com.nurvakti.global.STOP_ADHAN"
-        /** Ezan çalarken reklam gösterilmez. */
+        /** Ezan şu an çalıyor mu? */
         @Volatile var active = false
         fun start(ctx: Context, prayer: String, short: Boolean, sound: String, custom: String?) {
             val i = Intent(ctx, AdhanService::class.java).putExtra("prayer", prayer).putExtra("short", short)
